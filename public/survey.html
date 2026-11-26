@@ -432,7 +432,8 @@
                 <span class="scale-opt-text">${esc(s.replace(' interested', ''))}</span>
               </label>`).join('')}
           </div>`).join('');
-        return `<div class="question">${head}${rows}</div>`;
+        const intro = q.intro ? `<p class="section-intro">${esc(q.intro)}</p>` : '';
+        return `<div class="question">${intro}${head}${rows}</div>`;
       }
 
       if (q.type === 'text') {

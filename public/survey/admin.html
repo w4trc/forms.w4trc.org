@@ -488,7 +488,7 @@
             }).sort((a, b) => b.lv[2] - a.lv[2] || b.score - a.score);
 
             html += `<div class="card">
-              <h3>Interest ranking</h3>
+              <h3>${esc(q.id === 'interests' ? 'Interest ranking' : q.label + ' — interest ranking')}</h3>
               <div class="legend">
                 <span><i style="background:var(--w4-accent)"></i>${esc(INTEREST_SCALE[2])}</span>
                 <span><i style="background:rgba(43,108,176,.55)"></i>${esc(INTEREST_SCALE[1])}</span>
@@ -513,7 +513,7 @@
       const people = rows.filter(r => CONTACT_FIELDS.some(f => r[f.id]));
       if (!people.length) return '<p class="muted"><em>No one has left contact info yet.</em></p>';
 
-      const interestQ = QUESTIONS.find(q => q.type === 'scale');
+      const interestQ = QUESTIONS.find(q => q.id === 'interests');
       const tableRows = people.map(r => {
         const help = [...(r.answers.volunteer || []), r.answers.volunteer_other].filter(Boolean);
         const very = interestQ
@@ -572,7 +572,7 @@
       const cards = list.map(r => {
         const dl = QUESTIONS.map(q => {
           const t = answerText(q, r.answers);
-          return t ? `<dt>${esc(q.type === 'scale' ? 'Interests (orange = very)' : q.label)}</dt><dd>${t}</dd>` : '';
+          return t ? `<dt>${esc(q.type === 'scale' ? (q.id === 'interests' ? 'Interests' : q.label) + ' (orange = very)' : q.label)}</dt><dd>${t}</dd>` : '';
         }).join('');
         const contact = [r.email, r.phone].filter(Boolean).map(esc).join(' · ');
         return `<div class="card">
