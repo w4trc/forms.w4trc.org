@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Membership Survey (Printable) – Kingsport Amateur Radio Club</title>
+  <script src="/sentry.min.js"></script>
+  <script src="/sentry-init.js"></script>
+  <style>
+    /* Paper-first styles: black on white, compact, no dark theme. */
+    @page { size: letter; margin: 0.5in; }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: #e5e7eb;
+      color: #111;
+      font: 10.5pt/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .page {
+      max-width: 8.5in;
+      margin: 1.5rem auto;
+      padding: 0.5in;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,.15);
+    }
+
+    .toolbar {
+      max-width: 8.5in;
+      margin: 1.5rem auto 0;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0 1rem;
+    }
+
+    .toolbar button {
+      font: inherit;
+      font-size: 1rem;
+      padding: 0.6rem 1.2rem;
+      border: 0;
+      border-radius: 6px;
+      background: #2b6cb0;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .toolbar a { color: #2b6cb0; }
+
+    header {
+      border-bottom: 2px solid #111;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 { font-size: 17pt; margin: 0; }
+
+    .lead { margin: 0.25rem 0 0; }
+
+    .notice {
+      border: 1px solid #999;
+      padding: 0.4rem 0.6rem;
+      margin: 0 0 0.75rem;
+      font-size: 9.5pt;
+    }
+
+    .notice p { margin: 0; }
+    .notice p + p { margin-top: 0.25rem; }
+
+    section { margin-top: 0.9rem; }
+
+    h2 {
+      font-size: 12pt;
+      margin: 0 0 0.35rem;
+      padding: 0.15rem 0.4rem;
+      background: #e5e7eb;
+      border-left: 4px solid #111;
+      break-after: avoid;
+    }
+
+    .intro { margin: 0 0 0.35rem; font-style: italic; font-size: 9.5pt; }
+
+    .q {
+      margin: 0 0 0.55rem;
+      break-inside: avoid;
+    }
+
+    .q-label { font-weight: 600; }
+    .hint { font-weight: 400; font-style: italic; color: #444; font-size: 9pt; }
+
+    .opts {
+      list-style: none;
+      margin: 0.2rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+      gap: 0.1rem 1rem;
+    }
+
+    .opts li { display: flex; gap: 0.35rem; align-items: baseline; }
+
+    .box {
+      flex: none;
+      display: inline-block;
+      width: 0.8em;
+      height: 0.8em;
+      border: 1.2px solid #111;
+      position: relative;
+      top: 0.1em;
+    }
+
+    .box.round { border-radius: 50%; }
+
+    .other-line {
+      flex: 1;
+      border-bottom: 1px solid #111;
+      min-width: 6em;
+    }
+
+    .lines { margin-top: 0.2rem; }
+    .lines div { height: 1.55em; border-bottom: 1px solid #777; }
+
+    table.scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.2rem;
+      font-size: 9.5pt;
+    }
+
+    table.scale th, table.scale td {
+      border-bottom: 1px solid #ccc;
+      padding: 0.15rem 0.3rem;
+    }
+
+    table.scale th { font-weight: 600; text-align: center; width: 4.5em; font-size: 8.5pt; }
+    table.scale th:first-child, table.scale td:first-child { text-align: left; width: auto; }
+    table.scale td { text-align: center; }
+    table.scale tr { break-inside: avoid; }
+
+    .contact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem 1.25rem;
+      margin-top: 0.3rem;
+    }
+
+    .contact div { display: flex; gap: 0.4rem; align-items: baseline; }
+    .contact span:first-child { flex: none; font-weight: 600; }
+
+    footer {
+      margin-top: 1rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid #111;
+      font-size: 9pt;
+      text-align: center;
+    }
+
+    @media print {
+      html, body { background: #fff; }
+      .toolbar { display: none; }
+      .page { margin: 0; padding: 0; max-width: none; box-shadow: none; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    @media (max-width: 600px) {
+      .page { padding: 1rem; margin: 1rem 0; }
+      .opts { --cols: 1 !important; }
+      .contact { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">Print this survey</button>
+    <a href="/survey">Take it online instead</a>
+  </div>
+
+  <main class="page">
+    <header>
+      <h1>KARC Membership Survey</h1>
+      <p class="lead">Help shape what the Kingsport Amateur Radio Club does next. It takes about 10 minutes.</p>
+    </header>
+
+    <div class="notice">
+      <p><strong>You can fill this out anonymously.</strong> Every question is optional, and you don’t need to give your name or call sign.</p>
+      <p><strong>Pick one</strong> = fill in one circle ○. &nbsp; <strong>Pick any</strong> = check all boxes ☐ that apply. Hand your finished copy to a club officer, or take the survey online at <strong>forms.w4trc.org/survey</strong>.</p>
+    </div>
+
+    <div id="sections"></div>
+
+    <section>
+      <h2>Contact Info (optional)</h2>
+      <p class="intro">Leave this blank to stay anonymous. Fill it in if you’d like someone to reach out about the activities or volunteer roles you picked.</p>
+      <div class="contact" id="contact"></div>
+      <ul class="opts" style="--cols:1; margin-top:0.5rem">
+        <li><span class="box"></span> It’s OK to contact me about the things I’m interested in or offered to help with</li>
+      </ul>
+    </section>
+
+    <footer>Thank you! 73 de W4TRC — Kingsport Amateur Radio Club · w4trc.org</footer>
+  </main>
+
+  <script type="module">
+    import { SECTIONS, CONTACT_FIELDS } from '/survey-questions.js';
+
+    const esc = s => String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const lines = n => `<div class="lines">${'<div></div>'.repeat(n)}</div>`;
+
+    function renderQuestion(q) {
+      if (q.type === 'radio' || q.type === 'checkbox') {
+        const round = q.type === 'radio' ? ' round' : '';
+        const hint = q.type === 'radio' ? 'Pick one' : 'Pick any';
+        // Short options fit three across; long ones get two.
+        const longest = Math.max(...q.options.map(o => o.length));
+        const cols = longest <= 18 ? 3 : 2;
+        // "Other" in the list gets a write-in line; checkbox Other is appended.
+        const opts = q.options.map(o => `<li><span class="box${round}"></span>${
+          q.other && o === 'Other' ? `Other: <span class="other-line"></span>` : esc(o)}</li>`);
+        if (q.other && !q.options.includes('Other')) {
+          opts.push(`<li><span class="box${round}"></span>Other: <span class="other-line"></span></li>`);
+        }
+        return `<div class="q">
+          <div class="q-label">${esc(q.label)} <span class="hint">(${hint})</span></div>
+          <ul class="opts" style="--cols:${cols}">${opts.join('')}</ul>
+        </div>`;
+      }
+
+      if (q.type === 'scale') {
+        const head = q.scale.map(s => `<th>${esc(s.replace(' interested', ''))}</th>`).join('');
+        const rows = q.items.map(item => `<tr><td>${esc(item.label)}</td>${
+          q.scale.map(() => '<td><span class="box round"></span></td>').join('')}</tr>`).join('');
+        return `<div class="q">
+          ${q.intro ? `<p class="intro">${esc(q.intro)}</p>` : ''}
+          <table class="scale"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>
+        </div>`;
+      }
+
+      if (q.type === 'text') {
+        return `<div class="q">
+          <div class="q-label">${esc(q.label)}</div>
+          ${lines(Math.max(2, Math.min(q.rows || 3, 4)))}
+        </div>`;
+      }
+      return '';
+    }
+
+    document.getElementById('sections').innerHTML = SECTIONS.map(s => `
+      <section>
+        <h2>${esc(s.title)}</h2>
+        ${s.intro ? `<p class="intro">${esc(s.intro)}</p>` : ''}
+        ${s.questions.map(renderQuestion).join('')}
+      </section>`).join('');
+
+    document.getElementById('contact').innerHTML = CONTACT_FIELDS
+      .map(f => `<div><span>${esc(f.label)}:</span><span class="other-line"></span></div>`).join('');
+  </script>
+</body>
+</html>
