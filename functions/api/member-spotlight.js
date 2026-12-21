@@ -1,53 +1,102 @@
+// POST /api/member-spotlight — save a spotlight submission and photo, then email it
+
+import { Buffer } from "node:buffer";
+import { captureException } from "@sentry/cloudflare";
+import { sendFormEmail } from "../_email.js";
+
+const LIMITS = {
+  name: 80,
+  callsign: 20,
+  email: 200,
+  licensed: 200,
+  story: 5000,
+  favorite: 5000,
+  memorable: 5000,
+  off_air: 5000,
+  fun_fact: 5000,
+};
+const REQUIRED = ["name", "callsign", "email", "licensed", "story", "favorite"];
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
 export async function onRequestPost({ request, env }) {
-  const formData = await request.formData();
-
-  const callsign = formData.get('callsign') || '—';
-  const name     = formData.get('name')     || '—';
-  const email    = formData.get('email')    || '—';
-  const licensed = formData.get('licensed') || '—';
-  const story    = formData.get('story')    || '—';
-  const fun_fact = formData.get('fun_fact') || '—';
-  const memorable = formData.get('memorable') || '—';
-  const favorite = formData.get('favorite') || '—';
-  const off_air  = formData.get('off_air')  || '—';
-  const video_interest = formData.get('video_interest') === 'yes' ? 'Yes' : 'No';
-  const photo    = formData.get('photo');
-
-  const embed = {
-    title: `Member Spotlight — ${callsign}`,
-    color: 0xf59e0b,
-    fields: [
-      { name: 'Name',           value: name,      inline: true },
-      { name: 'Callsign',       value: callsign,  inline: true },
-      { name: 'Email',          value: email },
-      { name: 'How Long a Ham', value: licensed },
-      { name: 'What Got Them Started', value: story.slice(0, 1024) },
-      { name: 'Favorite Thing on the Air', value: favorite.slice(0, 1024) },
-      { name: 'Most Memorable Contact or Moment', value: memorable.slice(0, 1024) },
-      { name: 'When Not on the Radio', value: off_air.slice(0, 1024) },
-      { name: 'Most Members Don\'t Know', value: fun_fact.slice(0, 1024) },
-      { name: 'Open to Video Interview?', value: video_interest, inline: true },
-    ],
-  };
-
-  const payload = { username: 'W4TRC Forms', embeds: [embed] };
-
-  if (photo && photo.size > 0) {
-    const discordForm = new FormData();
-    discordForm.append('payload_json', JSON.stringify(payload));
-    discordForm.append('files[0]', photo, photo.name || 'photo.jpg');
-
-    await fetch(env.DISCORD_WEBHOOK_URL, {
-      method: 'POST',
-      body: discordForm,
-    });
-  } else {
-    await fetch(env.DISCORD_WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return fail("The form could not be read. Please try again.");
   }
 
-  return Response.redirect(new URL('/thank-you.html', request.url), 303);
+  const entry = {};
+  for (const [field, max] of Object.entries(LIMITS)) {
+    entry[field] = String(form.get(field) ?? "").trim();
+    if (entry[field].length > max) return fail(`One of your answers is too long (max ${max} characters).`);
+  }
+  if (REQUIRED.some(field => !entry[field])) return fail("Please fill in all of the required questions.");
+  entry.callsign = entry.callsign.toUpperCase();
+  const videoInterest = form.get("video_interest") === "yes";
+
+  const upload = form.get("photo");
+  const photo = upload instanceof File && upload.size > 0 ? upload : null;
+  if (photo && !photo.type.startsWith("image/")) return fail("The photo must be an image file.");
+  if (photo && photo.size > MAX_PHOTO_BYTES) return fail("That photo is too large. Please choose one under 10 MB.");
+
+  let photoKey = null;
+  let photoBytes = null;
+  if (photo) {
+    photoBytes = await photo.arrayBuffer();
+    const safeName = photo.name.replace(/[^\w.-]+/g, "_").slice(-80) || "photo";
+    photoKey = `member-spotlight/${crypto.randomUUID()}-${safeName}`;
+    await env.uploads.put(photoKey, photoBytes, { httpMetadata: { contentType: photo.type } });
+  }
+
+  await env.db.prepare(
+    `INSERT INTO member_spotlights
+       (name, callsign, email, licensed, story, favorite, memorable, off_air, fun_fact, video_interest, photo_key)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(
+    entry.name,
+    entry.callsign,
+    entry.email,
+    entry.licensed,
+    entry.story,
+    entry.favorite,
+    entry.memorable || null,
+    entry.off_air || null,
+    entry.fun_fact || null,
+    videoInterest ? 1 : 0,
+    photoKey
+  ).run();
+
+  // The submission is already saved, so an email problem must not fail it.
+  try {
+    await sendFormEmail(env, {
+      subject: `Member Spotlight: ${entry.name} (${entry.callsign})`,
+      replyTo: entry.email,
+      fields: [
+        ["Name", entry.name],
+        ["Callsign", entry.callsign],
+        ["Email", entry.email],
+        ["How long have you been a ham?", entry.licensed],
+        ["What got you started in ham radio?", entry.story],
+        ["Favorite thing to do on the air", entry.favorite],
+        ["Most memorable contact or on-air moment", entry.memorable],
+        ["What do you do when you're not on the radio?", entry.off_air],
+        ["One thing most club members don't know about you", entry.fun_fact],
+        ["Open to a video interview?", videoInterest ? "Yes" : "No"],
+        ["Photo", photo ? "Attached" : "None. Take one at a meeting."],
+      ],
+      attachments: photo
+        ? [{ filename: photo.name || "photo.jpg", content: Buffer.from(photoBytes).toString("base64") }]
+        : undefined,
+    });
+  } catch (err) {
+    console.error("Member spotlight email failed:", err);
+    captureException(err);
+  }
+
+  return Response.json({ ok: true });
+}
+
+function fail(error) {
+  return Response.json({ error }, { status: 400 });
 }

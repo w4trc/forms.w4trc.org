@@ -1,4 +1,7 @@
-// POST /api/fox-hunt/reports — save a post-hunt report and announce it in Discord
+// POST /api/fox-hunt/reports — save a post-hunt report and email it
+
+import { captureException } from "@sentry/cloudflare";
+import { sendFormEmail } from "../../_email.js";
 
 const LIMITS = {
   name: 80,
@@ -65,11 +68,23 @@ export async function onRequestPost({ request, env }) {
     report.comments || null
   ).run();
 
-  // The report is already saved, so a Discord problem must not fail the submission.
+  // The report is already saved, so an email problem must not fail the submission.
   try {
-    await notifyDiscord(env, { ...report, huntDate, numTeams });
+    await sendFormEmail(env, {
+      subject: `Fox Hunt Report from ${report.name} (${report.callsign})`,
+      fields: [
+        ["Submitted By", `${report.name} (${report.callsign})`],
+        ["Date", huntDate],
+        ["Teams", String(numTeams)],
+        ["First Place", report.winner],
+        ["Hidden At", report.location],
+        ["Participants", report.participants],
+        ["Comments", report.comments],
+      ],
+    });
   } catch (err) {
-    console.error("Fox hunt Discord notification failed:", err);
+    console.error("Fox hunt email failed:", err);
+    captureException(err);
   }
 
   return Response.json({ ok: true });
@@ -79,33 +94,4 @@ function isDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const d = new Date(`${value}T00:00:00Z`);
   return !isNaN(d) && d.toISOString().slice(0, 10) === value;
-}
-
-async function notifyDiscord(env, r) {
-  if (!env.DISCORD_WEBHOOK_URL) return;
-
-  const res = await fetch(env.DISCORD_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      username: "W4TRC Forms",
-      embeds: [
-        {
-          title: "Fox Hunt Report",
-          color: 0xf59e0b,
-          fields: [
-            { name: "Submitted By", value: `${r.name} (${r.callsign})` },
-            { name: "Date", value: r.huntDate || "—", inline: true },
-            { name: "Teams", value: String(r.numTeams), inline: true },
-            { name: "First Place", value: r.winner, inline: true },
-            { name: "Hidden At", value: r.location || "—" },
-            // Discord rejects embed fields over 1024 characters.
-            { name: "Participants", value: r.participants.slice(0, 1024) },
-            { name: "Comments", value: r.comments.slice(0, 1024) || "—" },
-          ],
-        },
-      ],
-    }),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }

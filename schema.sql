@@ -72,3 +72,20 @@ CREATE TABLE IF NOT EXISTS fox_hunt_reports (
   comments TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Submissions from /member-spotlight. photo_key is the object name in the w4trc-forms-uploads R2 bucket.
+CREATE TABLE IF NOT EXISTS member_spotlights (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  callsign TEXT NOT NULL,
+  email TEXT NOT NULL,
+  licensed TEXT NOT NULL,
+  story TEXT NOT NULL,
+  favorite TEXT NOT NULL,
+  memorable TEXT,
+  off_air TEXT,
+  fun_fact TEXT,
+  video_interest INTEGER NOT NULL DEFAULT 0,
+  photo_key TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

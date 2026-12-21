@@ -47,14 +47,14 @@ Then open `http://<your-local-ip>:8788` on the phone. Find your IP with `ipconfi
 **File:** `public/silent-key.html`
 **Handler:** `functions/api/submit.js`
 
-A standard HTML form for submitting a silent key (deceased amateur radio operator) to be listed on the W4TRC website. On submission, the handler posts a Discord embed to the webhook configured in the `DISCORD_WEBHOOK_URL` environment variable, then redirects to `/thank-you.html`.
+A standard HTML form for submitting a silent key (deceased amateur radio operator) to be listed on the W4TRC website. On submission, the handler emails it to n4jhc@w4trc.org, then redirects to `/thank-you.html`. Submissions are not stored, so if the email fails the sender sees an error.
 
 **Fields:**
 - Submitter name + email
 - Silent key name, callsign, year born, year passed
 - Optional: short description, obituary link
 
-**Environment variable required:** `DISCORD_WEBHOOK_URL` — set in Cloudflare Pages dashboard under Settings → Environment Variables.
+**Secret required:** `RESEND_API_KEY` — set in Cloudflare Pages dashboard under Settings → Environment Variables.
 
 ---
 
@@ -148,7 +148,7 @@ An optional-anonymous membership survey: age range, license class, interest leve
 **Handler:** `functions/api/fox-hunt/reports.js`
 **Database:** D1 — `fox_hunt_reports` table
 
-Filled out by whoever ran the fox hunt, after it is over. Replaces the old Google Form. Each report is saved to D1, then posted to Discord through `DISCORD_WEBHOOK_URL`. If Discord fails, the report is still saved.
+Filled out by whoever ran the fox hunt, after it is over. Replaces the old Google Form. Each report is saved to D1, then emailed to n4jhc@w4trc.org. If the email fails, the report is still saved.
 
 **Fields:**
 - Name, callsign, number of teams, first place winner, participating callsigns (required)
@@ -163,6 +163,29 @@ npx wrangler d1 execute w4trc-forms --remote --command "SELECT * FROM fox_hunt_r
 ```
 
 **Existing databases:** run `migrations/2026-12-fox-hunt-reports.sql` once.
+
+---
+
+### Member Spotlight — `/member-spotlight`
+**File:** `public/member-spotlight.html`
+**Handler:** `functions/api/member-spotlight.js`
+**Database:** D1 — `member_spotlights` table
+**Photos:** R2 — `w4trc-forms-uploads` bucket (binding `uploads`), private
+
+The questionnaire for the member featured each issue/meeting. Each submission is saved, then emailed to n4jhc@w4trc.org with the photo attached. If the email fails, the submission is still saved. Large photos are shrunk in the browser; the server accepts up to 10 MB.
+
+To read submissions:
+```bash
+npx wrangler d1 execute w4trc-forms --remote --command "SELECT * FROM member_spotlights ORDER BY id DESC"
+```
+
+**Existing databases:** run `migrations/2026-12-member-spotlights.sql` once.
+
+---
+
+## Email
+
+The Silent Key, Fox Hunt and Member Spotlight forms send through `functions/_email.js`, which sets the recipient. It uses Resend and needs the `RESEND_API_KEY` secret. The comments form sends its own email to contact@w4trc.org.
 
 ---
 

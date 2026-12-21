@@ -8,6 +8,10 @@
   <script src="https://tracking.jclab.xyz/api/script.js" data-site-id="50f3008ab632" defer></script>
   <script src="/sentry.min.js"></script>
   <script src="/sentry-init.js"></script>
+  <style>
+    .form-error { margin: 1.25rem 0 0; color: #fca5a5; font-weight: 600; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -19,54 +23,54 @@
       or cleaned up for clarity and formatting.
     </div>
 
-    <form method="POST" action="/api/member-spotlight" enctype="multipart/form-data">
+    <form id="spotlight-form">
       <h3>About You</h3>
 
       <label>
         Callsign
-        <input name="callsign" required autocomplete="off" />
+        <input name="callsign" maxlength="20" required autocomplete="off" />
       </label>
 
       <label>
         Name
-        <input name="name" required />
+        <input name="name" maxlength="80" required />
       </label>
 
       <label>
         Email
-        <input name="email" type="email" required />
+        <input name="email" maxlength="200" type="email" required />
       </label>
 
       <h3>Your Story</h3>
 
       <label>
         How long have you been a ham?
-        <input name="licensed" placeholder="e.g. 7 years, since March 2007, since age 16…" required />
+        <input name="licensed" maxlength="200" placeholder="e.g. 7 years, since March 2007, since age 16…" required />
       </label>
 
       <label>
         What got you started in ham radio?
-        <textarea name="story" rows="5" required></textarea>
+        <textarea name="story" maxlength="5000" rows="5" required></textarea>
       </label>
 
       <label>
         What's your favorite thing to do on the air?
-        <textarea name="favorite" rows="3" placeholder="Contesting, POTA, nets, building, public service…" required></textarea>
+        <textarea name="favorite" maxlength="5000" rows="3" placeholder="Contesting, POTA, nets, building, public service…" required></textarea>
       </label>
 
       <label>
         Most memorable contact or on-air moment <span class="optional">Optional</span>
-        <textarea name="memorable" rows="4"></textarea>
+        <textarea name="memorable" maxlength="5000" rows="4"></textarea>
       </label>
 
       <label>
         What do you do when you're not on the radio? <span class="optional">Optional</span>
-        <textarea name="off_air" rows="3" placeholder="Work, family, other hobbies…"></textarea>
+        <textarea name="off_air" maxlength="5000" rows="3" placeholder="Work, family, other hobbies…"></textarea>
       </label>
 
       <label>
         One thing most club members don't know about you <span class="optional">Optional</span>
-        <textarea name="fun_fact" rows="3"></textarea>
+        <textarea name="fun_fact" maxlength="5000" rows="3"></textarea>
       </label>
 
       <h3>Photo</h3>
@@ -83,8 +87,59 @@
         I would be interested in doing a video interview if asked
       </label>
 
-      <button type="submit">Submit Spotlight</button>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <button type="submit" id="submit-btn">Submit Spotlight</button>
     </form>
   </div>
+
+  <script>
+    // Phone photos can be huge. Shrink big ones so they upload quickly and fit in an email.
+    async function shrinkPhoto(file) {
+      if (file.size <= 3 * 1024 * 1024) return file;
+      try {
+        const img = await createImageBitmap(file);
+        const scale = Math.min(1, 3000 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.88));
+        if (!blob || blob.size >= file.size) return file;
+        return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+      } catch {
+        return file; // This browser can't read the image. The server checks the size.
+      }
+    }
+
+    document.getElementById('spotlight-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+      const errorEl = document.getElementById('form-error');
+
+      errorEl.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting…';
+
+      try {
+        const data = new FormData(e.target);
+        const photo = data.get('photo');
+        if (photo && photo.size > 0) data.set('photo', await shrinkPhoto(photo));
+
+        const res = await fetch('/api/member-spotlight', { method: 'POST', body: data });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Something went wrong. Your answers are still here, so please try again.');
+        }
+
+        location.href = '/thank-you.html';
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Spotlight';
+      }
+    });
+  </script>
 </body>
 </html>

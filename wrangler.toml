@@ -7,3 +7,7 @@ pages_build_output_dir = "public"
 binding = "db"
 database_name = "w4trc-forms"
 database_id = "bc4598a7-7cd9-4af0-98f5-c0fa1284d748"
+
+[[r2_buckets]]
+binding = "uploads"
+bucket_name = "w4trc-forms-uploads"
