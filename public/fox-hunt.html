@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post Fox Hunt Form – W4TRC</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://tracking.jclab.xyz/api/script.js" data-site-id="50f3008ab632" defer></script>
+  <script src="/sentry.min.js"></script>
+  <script src="/sentry-init.js"></script>
+  <style>
+    .notice a { color: var(--w4-ink); }
+    input[type="date"] { color-scheme: dark; }
+    .form-error { margin: 1.25rem 0 0; color: #fca5a5; font-weight: 600; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Post Fox Hunt Form</h1>
+
+    <div class="notice">
+      Thank you for running the W4TRC fox hunt! Please fill out this form after the hunt is over.
+      If you have any questions, please contact Joshua Carmack (N4JHC) at
+      <a href="mailto:n4jhc@w4trc.org">n4jhc@w4trc.org</a>.
+    </div>
+
+    <form id="fox-hunt-form">
+      <h3>Your Info</h3>
+
+      <label>
+        Your Name
+        <input name="name" required maxlength="80" autocomplete="name" />
+      </label>
+
+      <label>
+        Your Callsign
+        <input name="callsign" required maxlength="20" autocomplete="off" autocapitalize="characters" />
+      </label>
+
+      <h3>The Hunt</h3>
+
+      <label>
+        Date of the Fox Hunt <span class="optional">Optional</span>
+        <input name="hunt_date" type="date" />
+      </label>
+
+      <label>
+        Where was it hidden? <span class="optional">Optional</span>
+        <input name="location" maxlength="300" />
+      </label>
+
+      <label>
+        How many teams were checked in?
+        <input name="num_teams" type="number" inputmode="numeric" min="0" max="500" step="1" required />
+      </label>
+
+      <label>
+        Who won first place?
+        <input name="winner" required maxlength="200" />
+      </label>
+
+      <label>
+        Please list all participating callsigns
+        <textarea name="participants" rows="4" required maxlength="2000" autocapitalize="characters"></textarea>
+      </label>
+
+      <label>
+        Any comments? <span class="optional">Optional</span>
+        <textarea name="comments" rows="4" maxlength="2000"></textarea>
+      </label>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <button type="submit" id="submit-btn" data-rybbit-event="form_submit">Submit Report</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('fox-hunt-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+      const errorEl = document.getElementById('form-error');
+
+      errorEl.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting…';
+
+      try {
+        const res = await fetch('/api/fox-hunt/reports', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(e.target))),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Something went wrong. Your answers are still here, so please try again.');
+        }
+
+        location.href = '/thank-you.html';
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Report';
+      }
+    });
+  </script>
+</body>
+</html>

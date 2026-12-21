@@ -143,6 +143,29 @@ An optional-anonymous membership survey: age range, license class, interest leve
 
 ---
 
+### Post Fox Hunt Form — `/fox-hunt`
+**File:** `public/fox-hunt.html`
+**Handler:** `functions/api/fox-hunt/reports.js`
+**Database:** D1 — `fox_hunt_reports` table
+
+Filled out by whoever ran the fox hunt, after it is over. Replaces the old Google Form. Each report is saved to D1, then posted to Discord through `DISCORD_WEBHOOK_URL`. If Discord fails, the report is still saved.
+
+**Fields:**
+- Name, callsign, number of teams, first place winner, participating callsigns (required)
+- Date of the hunt, where it was hidden, comments (optional)
+
+**API endpoint:**
+- `POST /api/fox-hunt/reports` — public; submit a report
+
+There is no public list of reports. To read them:
+```bash
+npx wrangler d1 execute w4trc-forms --remote --command "SELECT * FROM fox_hunt_reports ORDER BY id DESC"
+```
+
+**Existing databases:** run `migrations/2026-12-fox-hunt-reports.sql` once.
+
+---
+
 ## Project Structure
 
 ```
@@ -151,6 +174,7 @@ public/
   w1aw.html           # W1AW operator signup
   field-day.html      # Field Day potluck signup
   picnic.html         # Annual Picnic potluck signup
+  fox-hunt.html       # Post Fox Hunt form
   thank-you.html      # Redirect target after Silent Key submission
   styles.css          # Shared dark theme styles
   images/
@@ -166,6 +190,8 @@ functions/
       signups.js      # GET + POST handler for Field Day signups
     picnic/
       signups.js      # GET + POST handler for Picnic signups
+    fox-hunt/
+      reports.js      # POST handler for fox hunt reports
 
 schema.sql            # D1 migration — run once with wrangler d1 execute
 wrangler.toml         # Cloudflare config (account, D1 binding)
