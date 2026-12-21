@@ -1,10 +1,10 @@
 // Shared by the form handlers: email a submission to the club through Resend.
 // Throws if the email could not be sent.
 
-const FORMS_TO = "n4jhc@w4trc.org";
+const DEFAULT_TO = "n4jhc@w4trc.org";
 
 // fields: [label, value] pairs. attachments: [{ filename, content (base64) }]
-export async function sendFormEmail(env, { subject, fields, replyTo, attachments }) {
+export async function sendFormEmail(env, { to = DEFAULT_TO, subject, fields, replyTo, attachments }) {
   const text = fields.map(([label, value]) => `${label}:\n${value || "—"}`).join("\n\n");
   // Resend rejects the whole email if reply_to is not a valid address.
   const validReplyTo = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(replyTo || "");
@@ -17,7 +17,7 @@ export async function sendFormEmail(env, { subject, fields, replyTo, attachments
     },
     body: JSON.stringify({
       from: "W4TRC Forms <noreply@w4trc.org>",
-      to: [FORMS_TO],
+      to: [to],
       reply_to: validReplyTo ? replyTo : undefined,
       subject: subject.replace(/\s+/g, " "),
       text,

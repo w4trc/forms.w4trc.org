@@ -185,7 +185,7 @@ npx wrangler d1 execute w4trc-forms --remote --command "SELECT * FROM member_spo
 
 ## Email
 
-The Silent Key, Fox Hunt and Member Spotlight forms send through `functions/_email.js`, which sets the recipient. It uses Resend and needs the `RESEND_API_KEY` secret. The comments form sends its own email to contact@w4trc.org.
+The Silent Key, Fox Hunt, Member Spotlight and Membership Survey forms email n4jhc@w4trc.org, and 2m net suggestions go to contact@w4trc.org. They all send through `functions/_email.js`, which sets the default recipient. It uses Resend and needs the `RESEND_API_KEY` secret. The comments form sends its own email to contact@w4trc.org.
 
 ---
 

@@ -1,3 +1,6 @@
+import { captureException } from "@sentry/cloudflare";
+import { sendFormEmail } from "../../_email.js";
+
 export async function onRequestGet({ env }) {
   const result = await env.db.prepare(
     "SELECT id, name, callsign, suggested_datetime, comments, willing_net_control, created_at FROM net_suggestions ORDER BY created_at DESC"
@@ -33,6 +36,24 @@ export async function onRequestPost({ request, env }) {
     comments ? comments.trim() : null,
     willing_net_control ? 1 : 0
   ).run();
+
+  // The suggestion is already saved, so an email problem must not fail the submission.
+  try {
+    await sendFormEmail(env, {
+      to: "contact@w4trc.org",
+      subject: `2m Net Suggestion from ${[name, callsign].filter(Boolean).join(", ")}`,
+      fields: [
+        ["Name", name],
+        ["Callsign", callsign ? callsign.trim().toUpperCase() : ""],
+        ["Suggested date and time", suggested_datetime],
+        ["Comments", comments],
+        ["Willing to be net control?", willing_net_control ? "Yes" : "No"],
+      ],
+    });
+  } catch (err) {
+    console.error("Net suggestion email failed:", err);
+    captureException(err);
+  }
 
   return Response.json({ ok: true });
 }
