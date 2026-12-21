@@ -37,34 +37,46 @@
         <input name="email" type="email" required />
       </label>
 
-      <label>
-        When did you get licensed?
-        <input name="licensed" placeholder="e.g. 2019, March 2007, age 16…" required />
-      </label>
-
       <h3>Your Story</h3>
 
       <label>
-        Tell us your ham radio story
-        <textarea name="story" rows="5" placeholder="How did you get into amateur radio? What has the hobby meant to you?" required></textarea>
+        How long have you been a ham?
+        <input name="licensed" placeholder="e.g. 7 years, since March 2007, since age 16…" required />
       </label>
 
       <label>
-        Fun fact about yourself <span class="optional">Optional</span>
-        <textarea name="fun_fact" rows="3" placeholder="Something interesting people might not know about you"></textarea>
+        What got you started in ham radio?
+        <textarea name="story" rows="5" required></textarea>
       </label>
 
       <label>
-        Most memorable radio experience <span class="optional">Optional</span>
-        <textarea name="memorable" rows="4" placeholder="A QSO, contest, field day moment, emergency comm — whatever stands out"></textarea>
+        What's your favorite thing to do on the air?
+        <textarea name="favorite" rows="3" placeholder="Contesting, POTA, nets, building, public service…" required></textarea>
+      </label>
+
+      <label>
+        Most memorable contact or on-air moment <span class="optional">Optional</span>
+        <textarea name="memorable" rows="4"></textarea>
+      </label>
+
+      <label>
+        What do you do when you're not on the radio? <span class="optional">Optional</span>
+        <textarea name="off_air" rows="3" placeholder="Work, family, other hobbies…"></textarea>
+      </label>
+
+      <label>
+        One thing most club members don't know about you <span class="optional">Optional</span>
+        <textarea name="fun_fact" rows="3"></textarea>
       </label>
 
       <h3>Photo</h3>
 
       <label>
-        Upload a photo of yourself <span class="optional">Optional</span>
+        Upload a photo: your shack, out in the field, or a headshot <span class="optional">Optional</span>
         <input name="photo" type="file" accept="image/*" />
       </label>
+
+      <p>No photo handy? We can take one at a meeting.</p>
 
       <label class="checkbox-label">
         <input name="video_interest" type="checkbox" value="yes" />

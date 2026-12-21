@@ -8,6 +8,8 @@ export async function onRequestPost({ request, env }) {
   const story    = formData.get('story')    || '—';
   const fun_fact = formData.get('fun_fact') || '—';
   const memorable = formData.get('memorable') || '—';
+  const favorite = formData.get('favorite') || '—';
+  const off_air  = formData.get('off_air')  || '—';
   const video_interest = formData.get('video_interest') === 'yes' ? 'Yes' : 'No';
   const photo    = formData.get('photo');
 
@@ -18,10 +20,12 @@ export async function onRequestPost({ request, env }) {
       { name: 'Name',           value: name,      inline: true },
       { name: 'Callsign',       value: callsign,  inline: true },
       { name: 'Email',          value: email },
-      { name: 'Licensed Since', value: licensed },
-      { name: 'Their Story',    value: story.slice(0, 1024) },
-      { name: 'Fun Fact',       value: fun_fact.slice(0, 1024) },
-      { name: 'Most Memorable Radio Experience', value: memorable.slice(0, 1024) },
+      { name: 'How Long a Ham', value: licensed },
+      { name: 'What Got Them Started', value: story.slice(0, 1024) },
+      { name: 'Favorite Thing on the Air', value: favorite.slice(0, 1024) },
+      { name: 'Most Memorable Contact or Moment', value: memorable.slice(0, 1024) },
+      { name: 'When Not on the Radio', value: off_air.slice(0, 1024) },
+      { name: 'Most Members Don\'t Know', value: fun_fact.slice(0, 1024) },
       { name: 'Open to Video Interview?', value: video_interest, inline: true },
     ],
   };
