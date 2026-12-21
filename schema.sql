@@ -58,3 +58,17 @@ CREATE TABLE IF NOT EXISTS christmas_party_signups (
   bringing_item TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Post-hunt reports from /fox-hunt. hunt_date is YYYY-MM-DD.
+CREATE TABLE IF NOT EXISTS fox_hunt_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  callsign TEXT NOT NULL,
+  hunt_date TEXT,
+  location TEXT,
+  num_teams INTEGER NOT NULL,
+  winner TEXT NOT NULL,
+  participants TEXT NOT NULL,
+  comments TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
