@@ -3,9 +3,12 @@
   "private": true,
   "dependencies": {
     "@sentry/browser": "^8",
-    "@sentry/cloudflare": "^8"
+    "@sentry/cloudflare": "^8",
+    "jose": "^6.3.1"
   },
+  "type": "module",
   "scripts": {
+    "test": "node --test",
     "build": "esbuild sentry-browser-entry.js --bundle --minify --format=iife --global-name=Sentry --outfile=public/sentry.min.js"
   },
   "devDependencies": {
