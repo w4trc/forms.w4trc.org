@@ -41,6 +41,16 @@ Then open `http://<your-local-ip>:8788` on the phone. Find your IP with `ipconfi
 
 ---
 
+## Admin pages
+
+`/survey/admin` and `/christmas-party/admin` use Cloudflare Access with the club's Google logins. The Access application must cover the paths `survey/admin` and `christmas-party/admin` on `forms.w4trc.org`; its policy decides who gets in. Their data lives under the same paths (`functions/survey/admin/`, `functions/christmas-party/admin/`), where `_middleware.js` also checks the signed Access token against `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.toml`.
+
+For local development, put `DEV_ADMIN_EMAIL=you@example.com` in `.dev.vars` (gitignored). It only works on localhost.
+
+Run the tests with `npm test`.
+
+---
+
 ## Forms
 
 ### Silent Key Submission — `/silent-key`
@@ -132,14 +142,12 @@ An optional-anonymous membership survey: age range, license class, interest leve
 
 **Questions live in `public/survey-questions.js`** — shared by the form, the admin view, and server-side validation. Answers are stored as JSON, so adding or rewording questions needs no migration. Don't rename an existing question `id` once responses are coming in.
 
-**Admin view** (`/survey/admin`) shows summary charts, an interest ranking, a contacts/volunteers list, all free-text suggestions, individual responses (with delete for spam), and CSV export. It's protected by a shared key.
-
-**Secret required:** `SURVEY_ADMIN_KEY` — set in Cloudflare Pages → Settings → Variables and Secrets (as a secret). For local dev, put `SURVEY_ADMIN_KEY=...` in `.dev.vars` (gitignored).
+**Admin view** (`/survey/admin`) shows summary charts, an interest ranking, a contacts/volunteers list, all free-text suggestions, individual responses (with delete for spam), and CSV export. Officers sign in with their club Google login (see [Admin pages](#admin-pages)).
 
 **API endpoints:**
 - `POST /api/survey/responses` — public; submit a response
-- `GET /api/survey/responses` — admin; list responses (`Authorization: Bearer <key>`)
-- `DELETE /api/survey/responses?id=N` — admin; delete a response
+- `GET /survey/admin/responses` — admin; list responses
+- `DELETE /survey/admin/responses?id=N` — admin; delete a response
 
 ---
 

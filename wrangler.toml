@@ -11,3 +11,10 @@ database_id = "bc4598a7-7cd9-4af0-98f5-c0fa1284d748"
 [[r2_buckets]]
 binding = "uploads"
 bucket_name = "w4trc-forms-uploads"
+
+# Cloudflare Access (club Google login) for /survey/admin and /christmas-party/admin.
+# ACCESS_AUD is the Application Audience (AUD) tag of the officers application in Zero Trust.
+# While either is empty, both admin pages are closed.
+[vars]
+ACCESS_TEAM_DOMAIN = "w4trc.cloudflareaccess.com"
+ACCESS_AUD = "b428c0fad9a60202cb9e048bf2de41c4b834f74237e3f16c603f5dbdc5cf28df"

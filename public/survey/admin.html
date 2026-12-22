@@ -44,6 +44,13 @@
       font-size: 0.85rem;
     }
 
+    a.button-link {
+      align-self: center;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+      color: var(--w4-ink-muted);
+    }
+
     button.ghost {
       background: transparent;
       border: 1px solid var(--w4-border);
@@ -270,10 +277,6 @@
 
     .tag.lvl2 { border-color: var(--w4-accent); color: var(--w4-accent); }
 
-    .login {
-      max-width: 360px;
-      margin-top: 1.5rem;
-    }
 
     .error-msg {
       color: #fca5a5;
@@ -320,17 +323,11 @@
       <div class="toolbar" id="toolbar" hidden>
         <button class="ghost" id="refresh-btn">Refresh</button>
         <button class="ghost" id="csv-btn">Export CSV</button>
-        <button class="ghost" id="logout-btn">Sign out</button>
+        <a class="button-link" href="/cdn-cgi/access/logout">Sign out</a>
       </div>
     </div>
 
-    <form class="login" id="login-form" hidden>
-      <label>Admin key
-        <input type="password" name="key" autocomplete="current-password" required />
-      </label>
-      <button type="submit">Sign in</button>
-      <div class="error-msg" id="login-error"></div>
-    </form>
+    <p class="error-msg" id="load-error" hidden></p>
 
     <div id="app" hidden>
       <div class="tabs" role="tablist">
@@ -346,7 +343,6 @@
   <script type="module">
     import { SECTIONS, CONTACT_FIELDS, INTEREST_SCALE, allQuestions } from '/survey-questions.js';
 
-    const KEY_STORE = 'w4trc_survey_admin_key';
     const QUESTIONS = allQuestions();
     let rows = [];
     let tab = 'summary';
@@ -356,47 +352,27 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    function getKey() {
-      try { return sessionStorage.getItem(KEY_STORE) || ''; } catch { return ''; }
-    }
-    function setKey(k) {
-      try { k ? sessionStorage.setItem(KEY_STORE, k) : sessionStorage.removeItem(KEY_STORE); } catch {}
-    }
-
     async function api(method, query = '') {
-      const res = await fetch('/api/survey/responses' + query, {
-        method,
-        headers: { Authorization: 'Bearer ' + getKey() },
-      });
+      // When the login has run out, Cloudflare Access answers with a redirect to its sign-in page.
+      const res = await fetch('/survey/admin/responses' + query, { method, redirect: 'manual' });
+      if (res.type === 'opaqueredirect') throw new Error('Your login has expired. Reload this page to sign in again.');
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const err = new Error(data.error || `HTTP ${res.status}`);
-        err.status = res.status;
-        throw err;
-      }
+      if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
       return data;
-    }
-
-    function showLogin(msg = '') {
-      $('app').hidden = true;
-      $('toolbar').hidden = true;
-      $('login-form').hidden = false;
-      $('login-error').textContent = msg;
-      $('login-form').key.focus();
     }
 
     async function load() {
       $('view').innerHTML = 'Loading…';
+      $('load-error').hidden = true;
       try {
         rows = await api('GET');
-        $('login-form').hidden = true;
         $('app').hidden = false;
         $('toolbar').hidden = false;
         render();
       } catch (err) {
-        if (err.status === 401) { setKey(''); showLogin('Incorrect key.'); }
-        else if (err.status === 503) showLogin(err.message);
-        else $('view').innerHTML = `<p class="muted">Failed to load: ${esc(err.message)}</p>`;
+        $('app').hidden = true;
+        $('load-error').textContent = err.message;
+        $('load-error').hidden = false;
       }
     }
 
@@ -635,14 +611,6 @@
 
     // ---------- events ----------
 
-    $('login-form').addEventListener('submit', e => {
-      e.preventDefault();
-      setKey(e.target.key.value.trim());
-      e.target.key.value = '';
-      load();
-    });
-
-    $('logout-btn').addEventListener('click', () => { setKey(''); rows = []; showLogin(); });
     $('refresh-btn').addEventListener('click', load);
     $('csv-btn').addEventListener('click', exportCsv);
 
@@ -677,7 +645,7 @@
       }
     });
 
-    getKey() ? load() : showLogin();
+    load();
   </script>
 </body>
 </html>
