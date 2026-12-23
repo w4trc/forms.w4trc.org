@@ -21,15 +21,16 @@ wrangler d1 create w4trc-forms
 wrangler d1 execute w4trc-forms --file=schema.sql --remote
 ```
 
-Then go to **Cloudflare Dashboard → Pages → w4trc-forms → Settings → Functions → D1 database bindings** and add:
-- Variable name: `db`
-- Database: `w4trc-forms`
+Put the new database id in `wrangler.toml`. The D1 and R2 bindings both come from that file.
 
 ### Deploy
 Push to `main` — Cloudflare Pages deploys automatically via Git integration.
 
 ### Local Development
 ```bash
+npm install
+npm run build               # makes public/sentry.min.js, which is not committed
+wrangler d1 execute w4trc-forms --local --file=schema.sql
 wrangler pages dev public
 ```
 
@@ -100,12 +101,57 @@ CREATE TABLE IF NOT EXISTS w1aw_signups (
 
 ---
 
+### Field Day Signup — `/field-day`
+**File:** `public/field-day.html`
+**Handler:** `functions/api/field-day/signups.js`
+**Database:** D1 — `field_day_signups` table
+
+Who's coming to Field Day and what they're bringing. The list is public. No email is sent. Name, callsign and number of people (1 to 20) are required; the potluck item is optional.
+
+**API endpoints:**
+- `GET /api/field-day/signups` — returns all signups as JSON
+- `POST /api/field-day/signups` — creates a signup
+
+---
+
+### Christmas Party RSVP — `/christmas-party` (admin: `/christmas-party/admin`)
+**Files:** `public/christmas-party.html`, `public/christmas-party/admin.html`
+**Handlers:** `functions/api/christmas-party/signups.js`, `functions/christmas-party/admin/signups.js`
+**Database:** D1 — `christmas_party_signups` table
+
+Who's coming and what they're bringing. The list is public. No email is sent. Name or callsign and number of people (1 to 20) are required. Officers can remove an RSVP on the admin page (see [Admin pages](#admin-pages)).
+
+**API endpoints:**
+- `GET /api/christmas-party/signups` — returns the public list
+- `POST /api/christmas-party/signups` — adds an RSVP
+- `GET /christmas-party/admin/signups` — admin; list RSVPs with id and time
+- `DELETE /christmas-party/admin/signups?id=N` — admin; remove an RSVP
+
+---
+
+### 2m Net Suggestions — `/2m-net-suggestions` (list: `/2m-net-suggestions-view`)
+**Files:** `public/2m-net-suggestions.html`, `public/2m-net-suggestions-view.html`
+**Handler:** `functions/api/2m-net/suggestions.js`
+**Database:** D1 — `net_suggestions` table
+
+Suggested days and times for a 2m net, and whether the sender would be net control. A name or callsign and the suggested time are required. Each one is saved, then emailed to contact@w4trc.org. **The list page and `GET /api/2m-net/suggestions` are public**, and show names, callsigns and comments.
+
+---
+
+### Comments & Suggestions — `/comments`
+**File:** `public/comments.html`
+**Handler:** `functions/api/comments.js`
+
+Emails a message to contact@w4trc.org. Name and email are optional. Messages are not stored, so if the email fails the sender sees an error.
+
+---
+
 ### Annual Picnic Signup — `/picnic`
 **File:** `public/picnic.html`
 **Handler:** `functions/api/picnic/signups.js`
 **Database:** D1 — `picnic_signups` table
 
-An interactive potluck signup sheet for W4TRC's Annual Picnic at Eastman Recreation Area (date/time and shelter number TBD — placeholders are marked in `picnic.html`).
+An interactive potluck signup sheet for W4TRC's Annual Picnic at Eastman Recreation Area.
 
 The page fetches and renders signups live via JavaScript (no page reloads). No email or notification is sent — it's just a public view of who's coming and what they're bringing.
 
@@ -206,6 +252,13 @@ public/
   field-day.html      # Field Day potluck signup
   picnic.html         # Annual Picnic potluck signup
   fox-hunt.html       # Post Fox Hunt form
+  christmas-party.html  # Christmas party RSVP (admin page in christmas-party/)
+  2m-net-suggestions.html       # 2m net suggestions form
+  2m-net-suggestions-view.html  # Public list of those suggestions
+  comments.html       # Comments & Suggestions
+  survey.html         # Membership survey (admin and print pages in survey/)
+  survey-questions.js # Survey questions, shared with the server
+  member-spotlight.html # Member Spotlight questionnaire
   thank-you.html      # Redirect target after Silent Key submission
   styles.css          # Shared dark theme styles
   images/
@@ -213,7 +266,15 @@ public/
     250am.png         # ARRL America250 WAS logo
 
 functions/
+  _access.js, _admin.js # Officer sign-in checks
+  _email.js           # Sends form emails through Resend
+  _middleware.js      # Sentry error tracking
+  survey/admin/, christmas-party/admin/ # Officer-only data
   api/
+    health.js         # GET /api/health, for uptime checks
+    comments.js       # POST handler for comments
+    member-spotlight.js # POST handler for Member Spotlight
+    2m-net/, christmas-party/, survey/ # One handler file in each
     submit.js         # POST handler for Silent Key
     w1aw/
       signups.js      # GET + POST handler for W1AW signups
@@ -224,6 +285,7 @@ functions/
     fox-hunt/
       reports.js      # POST handler for fox hunt reports
 
-schema.sql            # D1 migration — run once with wrangler d1 execute
-wrangler.toml         # Cloudflare config (account, D1 binding)
+migrations/           # Changes for databases made before schema.sql had them; run by hand
+schema.sql            # Full D1 schema for a new database
+wrangler.toml         # Cloudflare config (D1, R2, Access settings)
 ```
