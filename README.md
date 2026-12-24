@@ -129,12 +129,12 @@ Who's coming and what they're bringing. The list is public. No email is sent. Na
 
 ---
 
-### 2m Net Suggestions — `/2m-net-suggestions` (list: `/2m-net-suggestions-view`)
-**Files:** `public/2m-net-suggestions.html`, `public/2m-net-suggestions-view.html`
-**Handler:** `functions/api/2m-net/suggestions.js`
+### 2m Net Suggestions — `/2m-net-suggestions` (admin: `/survey/admin/net-suggestions`)
+**Files:** `public/2m-net-suggestions.html`, `public/survey/admin/net-suggestions.html`
+**Handlers:** `functions/api/2m-net/suggestions.js`, `functions/survey/admin/net-suggestions/list.js`
 **Database:** D1 — `net_suggestions` table
 
-Suggested days and times for a 2m net, and whether the sender would be net control. A name or callsign and the suggested time are required. Each one is saved, then emailed to contact@w4trc.org. **The list page and `GET /api/2m-net/suggestions` are public**, and show names, callsigns and comments.
+Suggested days and times for a 2m net, and whether the sender would be net control. A name or callsign and the suggested time are required. Each one is saved, then emailed to contact@w4trc.org. Only officers can read the list (see [Admin pages](#admin-pages)). It sits under `/survey/admin` because the Access application already covers that path. The old address, `/2m-net-suggestions-view`, redirects there.
 
 ---
 
@@ -239,7 +239,17 @@ npx wrangler d1 execute w4trc-forms --remote --command "SELECT * FROM member_spo
 
 ## Email
 
-The Silent Key, Fox Hunt, Member Spotlight and Membership Survey forms email n4jhc@w4trc.org, and 2m net suggestions go to contact@w4trc.org. They all send through `functions/_email.js`, which sets the default recipient. It uses Resend and needs the `RESEND_API_KEY` secret. The comments form sends its own email to contact@w4trc.org.
+The Silent Key, Fox Hunt, Member Spotlight and Membership Survey forms email n4jhc@w4trc.org, and comments and 2m net suggestions go to contact@w4trc.org. They all send through `functions/_email.js`, which sets the default recipient. It uses Resend and needs the `RESEND_API_KEY` secret. 
+
+---
+
+## Spam protection
+
+- Every form has a hidden "website" box. People never see it, so anything that fills it in is ignored.
+- Every answer has a length limit, checked on the server.
+- One internet connection can send 20 forms an hour, or 60 surveys an hour. The numbers are in `functions/_limit.js`. Only a keyed hash that changes every hour is stored, and it is deleted afterwards. If the counter fails, forms still go through.
+
+**Existing databases:** run `migrations/2026-12-submission-limits.sql` once.
 
 ---
 
@@ -254,9 +264,8 @@ public/
   fox-hunt.html       # Post Fox Hunt form
   christmas-party.html  # Christmas party RSVP (admin page in christmas-party/)
   2m-net-suggestions.html       # 2m net suggestions form
-  2m-net-suggestions-view.html  # Public list of those suggestions
   comments.html       # Comments & Suggestions
-  survey.html         # Membership survey (admin and print pages in survey/)
+  survey.html         # Membership survey (admin, print and 2m net list pages in survey/)
   survey-questions.js # Survey questions, shared with the server
   member-spotlight.html # Member Spotlight questionnaire
   thank-you.html      # Redirect target after Silent Key submission
@@ -268,6 +277,9 @@ public/
 functions/
   _access.js, _admin.js # Officer sign-in checks
   _email.js           # Sends form emails through Resend
+  _input.js           # Reads and checks what a form sent, and the spam trap
+  _limit.js           # Limits how many forms one connection can send
+  _privacy.js         # Keeps sign-in tokens and internet addresses out of Sentry
   _middleware.js      # Sentry error tracking
   survey/admin/, christmas-party/admin/ # Officer-only data
   api/

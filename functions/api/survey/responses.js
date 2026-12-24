@@ -1,20 +1,15 @@
 import { captureException } from '@sentry/cloudflare';
 import { allQuestions, sanitizeAnswers, CONTACT_FIELDS } from '../../../public/survey-questions.js';
 import { sendFormEmail } from '../../_email.js';
+import { badRequest, isSpam, readJson } from '../../_input.js';
 
 // POST /api/survey/responses: public, submit a survey response.
 // Reading and deleting responses is in functions/survey/admin/responses.js.
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: 'Invalid JSON' }, { status: 400 });
-  }
-
-  // Honeypot: real people never see or fill this field.
-  if (body.website) return Response.json({ ok: true });
+  const body = await readJson(request);
+  if (!body) return badRequest('Invalid JSON');
+  if (isSpam(body)) return Response.json({ ok: true });
 
   const answers = sanitizeAnswers(body.answers);
 

@@ -238,14 +238,6 @@
       gap: 0 0.75rem;
     }
 
-    .honeypot {
-      position: absolute;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
-
     .form-actions {
       margin-top: 2rem;
       display: flex;
@@ -460,6 +452,11 @@
       </label>`).join('');
 
     const form = document.getElementById('survey-form');
+
+    // Enter in a one-line box would send the survey before it's finished. Only the button sends it.
+    form.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+    });
 
     // Show the "Other" text box when "Other" is picked.
     form.addEventListener('change', e => {

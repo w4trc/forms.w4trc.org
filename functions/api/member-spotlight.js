@@ -3,6 +3,7 @@
 import { Buffer } from "node:buffer";
 import { captureException } from "@sentry/cloudflare";
 import { sendFormEmail } from "../_email.js";
+import { isSpam, readFields } from "../_input.js";
 
 const LIMITS = {
   name: 80,
@@ -26,11 +27,10 @@ export async function onRequestPost({ request, env }) {
     return fail("The form could not be read. Please try again.");
   }
 
-  const entry = {};
-  for (const [field, max] of Object.entries(LIMITS)) {
-    entry[field] = String(form.get(field) ?? "").trim();
-    if (entry[field].length > max) return fail(`One of your answers is too long (max ${max} characters).`);
-  }
+  if (isSpam({ website: form.get("website") })) return Response.json({ ok: true });
+
+  const { values: entry, error } = readFields(Object.fromEntries(form), LIMITS);
+  if (error) return fail(error);
   if (REQUIRED.some(field => !entry[field])) return fail("Please fill in all of the required questions.");
   entry.callsign = entry.callsign.toUpperCase();
   const videoInterest = form.get("video_interest") === "yes";

@@ -2,6 +2,7 @@
 
 import { captureException } from "@sentry/cloudflare";
 import { sendFormEmail } from "../../_email.js";
+import { badRequest, isSpam, readJson } from "../../_input.js";
 
 const LIMITS = {
   name: 80,
@@ -13,15 +14,9 @@ const LIMITS = {
 };
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-  if (!body || typeof body !== "object") {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+  const body = await readJson(request);
+  if (!body) return badRequest("Invalid JSON");
+  if (isSpam(body)) return Response.json({ ok: true });
 
   const report = {};
   for (const [field, max] of Object.entries(LIMITS)) {

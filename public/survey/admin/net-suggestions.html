@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>2m Net Suggestions – Officer View – W4TRC</title>
   <link rel="stylesheet" href="/styles.css" />
   <script src="/sentry.min.js"></script>
@@ -133,7 +134,9 @@
       container.innerHTML = 'Loading…';
 
       try {
-        const res = await fetch('/api/2m-net/suggestions');
+        // When the login has run out, Cloudflare Access answers with a redirect to its sign-in page.
+        const res = await fetch('/survey/admin/net-suggestions/list', { redirect: 'manual' });
+        if (res.type === 'opaqueredirect') throw new Error('Your login has expired. Reload this page to sign in again.');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const suggestions = await res.json();
         render(suggestions);

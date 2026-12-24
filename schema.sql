@@ -89,3 +89,10 @@ CREATE TABLE IF NOT EXISTS member_spotlights (
   photo_key TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Spam protection (functions/_limit.js). `key` is a keyed hash that changes every hour. Rows are deleted after the hour.
+CREATE TABLE IF NOT EXISTS submission_limits (
+  key TEXT PRIMARY KEY,
+  hour INTEGER NOT NULL,
+  count INTEGER NOT NULL
+);
