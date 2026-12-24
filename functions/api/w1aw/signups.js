@@ -1,3 +1,7 @@
+import { badRequest, isSpam, readFields, readJson } from "../../_input.js";
+
+const LIMITS = { time_slot: 10, name: 80, callsign: 20, email: 200 };
+
 export async function onRequestGet({ env }) {
   const result = await env.db.prepare(
     "SELECT id, time_slot, name, callsign, created_at FROM w1aw_signups ORDER BY time_slot, created_at"
@@ -7,18 +11,14 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+  const body = await readJson(request);
+  if (!body) return badRequest("Invalid JSON");
+  if (isSpam(body)) return Response.json({ ok: true });
 
-  const { time_slot, name, callsign, email } = body;
-
-  if (!time_slot || !name || !callsign || !email) {
-    return Response.json({ error: "All fields are required" }, { status: 400 });
-  }
+  const { values, error } = readFields(body, LIMITS);
+  if (error) return badRequest(error);
+  const { time_slot, name, callsign, email } = values;
+  if (!time_slot || !name || !callsign || !email) return badRequest("All fields are required");
 
   const validSlots = ["12pm", "1pm", "2pm", "3pm", "4pm", "5pm"];
   if (!validSlots.includes(time_slot)) {
@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
 
   await env.db.prepare(
     "INSERT INTO w1aw_signups (time_slot, name, callsign, email) VALUES (?, ?, ?, ?)"
-  ).bind(time_slot, name.trim(), callsign.trim().toUpperCase(), email.trim()).run();
+  ).bind(time_slot, name, callsign.toUpperCase(), email).run();
 
   return Response.json({ ok: true });
 }

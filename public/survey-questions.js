@@ -60,7 +60,7 @@ export const SECTIONS = [
         id: 'how_heard',
         type: 'radio',
         label: 'How did you first hear about the club?',
-        options: ['Friend or family', 'On the air', 'Club website', 'Social media', 'Hamfest or public event', 'License exam session'],
+        options: ['Friend or family', 'On the air', 'Club website', 'Social media', 'Hamfest or public event', 'License exam session', 'Other'],
         other: true,
       },
       {

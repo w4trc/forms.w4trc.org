@@ -43,22 +43,26 @@
     <form id="suggestion-form" style="margin-top: 1.5rem;">
       <div class="form-row">
         <label>Name
-          <input name="name" type="text" placeholder="Jane Smith" />
+          <input name="name" type="text" maxlength="80" placeholder="Jane Smith" />
         </label>
         <label>Call Sign
-          <input name="callsign" type="text" placeholder="W4XYZ" />
+          <input name="callsign" type="text" maxlength="20" placeholder="W4XYZ" />
         </label>
       </div>
       <label>Suggested Date &amp; Time
-        <input name="suggested_datetime" type="text" required placeholder="e.g. Saturday April 19 at 8pm" />
+        <input name="suggested_datetime" type="text" maxlength="200" required placeholder="e.g. Saturday April 19 at 8pm" />
       </label>
       <label>Comments <span class="optional">(optional)</span>
-        <textarea name="comments" rows="3" placeholder="Reason for this date, comments, topics, etc."></textarea>
+        <textarea name="comments" rows="3" maxlength="2000" placeholder="Reason for this date, comments, topics, etc."></textarea>
       </label>
       <label style="flex-direction: row; align-items: center; gap: 0.5rem; margin-top: 0.75rem; cursor: pointer;">
         <input name="willing_net_control" type="checkbox" style="width: auto; margin: 0;" />
         I would be willing to volunteer as net control
       </label>
+      <div class="honeypot" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
       <div class="form-actions">
         <button type="submit" id="submit-btn" data-rybbit-event="form_submit">Submit Suggestion</button>
       </div>
@@ -90,7 +94,7 @@
         const res = await fetch('/api/2m-net/suggestions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, callsign, suggested_datetime, comments, willing_net_control }),
+          body: JSON.stringify({ name, callsign, suggested_datetime, comments, willing_net_control, website: fd.get('website') }),
         });
 
         if (!res.ok) {

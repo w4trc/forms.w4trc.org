@@ -46,15 +46,19 @@
     <form id="comments-form" style="margin-top: 1.5rem;">
       <div class="form-row">
         <label>Name <span class="optional">(optional)</span>
-          <input name="name" type="text" placeholder="Jane Smith" />
+          <input name="name" type="text" maxlength="100" placeholder="Jane Smith" />
         </label>
         <label>Email <span class="optional">(optional)</span>
-          <input name="email" type="email" placeholder="jane@example.com" />
+          <input name="email" type="email" maxlength="200" placeholder="jane@example.com" />
         </label>
       </div>
       <label>Comments &amp; Suggestions
-        <textarea name="message" rows="7" required placeholder="Share your thoughts, questions, or ideas…"></textarea>
+        <textarea name="message" rows="7" maxlength="5000" required placeholder="Share your thoughts, questions, or ideas…"></textarea>
       </label>
+      <div class="honeypot" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
       <div class="form-actions">
         <button type="submit" id="submit-btn">Send Message</button>
       </div>
@@ -79,7 +83,7 @@
         const res = await fetch('/api/comments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, message }),
+          body: JSON.stringify({ name, email, message, website: fd.get('website') }),
         });
 
         if (!res.ok) {

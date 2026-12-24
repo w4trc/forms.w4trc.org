@@ -98,6 +98,15 @@ button:hover {
   background: #245a96;
 }
 
+/* Spam trap: people never see this box. See functions/_input.js. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .optional {
   font-weight: 400;
   font-size: 0.9rem;

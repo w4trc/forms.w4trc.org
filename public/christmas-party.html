@@ -236,6 +236,10 @@
             <textarea name="bringing_item" maxlength="300" placeholder="e.g. Buns, chips, drinks, desserts, napkins, cutlery, plates…"></textarea>
           </label>
         </div>
+      <div class="honeypot" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
         <div class="form-actions">
           <button type="submit" class="signup-btn" id="submit-btn">Submit RSVP</button>
           <span id="form-status"></span>
@@ -317,6 +321,7 @@
         name: fd.get('name'),
         num_people: parseInt(fd.get('num_people'), 10),
         bringing_item: fd.get('bringing_item'),
+        website: fd.get('website'),
       };
 
       try {

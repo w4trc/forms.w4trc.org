@@ -2,37 +2,28 @@
 // POST /api/christmas-party/signups: add an RSVP
 // The admin list and removing an RSVP are in functions/christmas-party/admin/signups.js.
 
+import { badRequest, isSpam, readFields, readJson, readPeople } from "../../_input.js";
+
+const LIMITS = { name: 80, bringing_item: 300 };
+
 // Older RSVPs only had a callsign, so fall back to it when name is empty.
 export const DISPLAY_NAME = "COALESCE(NULLIF(name, ''), callsign)";
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+  const body = await readJson(request);
+  if (!body) return badRequest("Invalid JSON");
+  if (isSpam(body)) return Response.json({ ok: true });
 
-  const name = String(body.name || "").trim();
-  const bringing = String(body.bringing_item || "").trim();
-  const numPeople = parseInt(body.num_people, 10);
+  const { values, error } = readFields(body, LIMITS);
+  if (error) return badRequest(error);
+  if (!values.name) return badRequest("Name or callsign is required");
 
-  if (!name) {
-    return Response.json({ error: "Name or callsign is required" }, { status: 400 });
-  }
-  if (name.length > 80) {
-    return Response.json({ error: "Name is too long" }, { status: 400 });
-  }
-  if (bringing.length > 300) {
-    return Response.json({ error: "\"What are you bringing\" is too long" }, { status: 400 });
-  }
-  if (isNaN(numPeople) || numPeople < 1 || numPeople > 20) {
-    return Response.json({ error: "Number of people must be between 1 and 20" }, { status: 400 });
-  }
+  const numPeople = readPeople(body.num_people);
+  if (!numPeople) return badRequest("Number of people must be between 1 and 20");
 
   await env.db.prepare(
     "INSERT INTO christmas_party_signups (name, callsign, num_people, bringing_item) VALUES (?, '', ?, ?)"
-  ).bind(name, numPeople, bringing).run();
+  ).bind(values.name, numPeople, values.bringing_item).run();
 
   return Response.json({ ok: true });
 }

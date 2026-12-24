@@ -174,10 +174,13 @@
         if (isActive) {
           actionHtml = `<form class="signup-form" data-slot="${slot.id}">
               <div class="form-row">
-                <label>Name <input name="op_name" required placeholder="Full Name" /></label>
-                <label>Callsign <input name="callsign" required placeholder="W4TRC" /></label>
+                <label>Name <input name="op_name" required maxlength="80" placeholder="Full Name" /></label>
+                <label>Callsign <input name="callsign" required maxlength="20" placeholder="W4TRC" /></label>
               </div>
-              <label>Email <input name="email" type="email" required placeholder="you@example.com" /></label>
+              <label>Email <input name="email" type="email" required maxlength="200" placeholder="you@example.com" /></label>
+              <div class="honeypot" aria-hidden="true">
+                <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+              </div>
               <div class="form-actions">
                 <button type="submit" class="signup-btn">Confirm Signup</button>
                 <button type="button" class="cancel-btn">Cancel</button>
@@ -231,6 +234,7 @@
         name: fd.get('op_name'),
         callsign: fd.get('callsign'),
         email: fd.get('email'),
+        website: fd.get('website'),
       };
 
       try {

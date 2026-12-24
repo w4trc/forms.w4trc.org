@@ -1,39 +1,33 @@
 import { captureException } from "@sentry/cloudflare";
 import { sendFormEmail } from "../../_email.js";
+import { badRequest, isSpam, readFields, readJson } from "../../_input.js";
 
-export async function onRequestGet({ env }) {
-  const result = await env.db.prepare(
-    "SELECT id, name, callsign, suggested_datetime, comments, willing_net_control, created_at FROM net_suggestions ORDER BY created_at DESC"
-  ).all();
+// POST /api/2m-net/suggestions: public, send a suggestion.
+// Reading them is in functions/survey/admin/net-suggestions/list.js.
 
-  return Response.json(result.results);
-}
+const LIMITS = { name: 80, callsign: 20, suggested_datetime: 200, comments: 2000 };
 
 export async function onRequestPost({ request, env }) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+  const body = await readJson(request);
+  if (!body) return badRequest("Invalid JSON");
+  if (isSpam(body)) return Response.json({ ok: true });
 
-  const { name, callsign, suggested_datetime, comments, willing_net_control } = body;
+  const { values, error } = readFields(body, LIMITS);
+  if (error) return badRequest(error);
+  const { name, suggested_datetime, comments } = values;
+  const callsign = values.callsign.toUpperCase();
+  const willing_net_control = body.willing_net_control === true;
 
-  if (!name && !callsign) {
-    return Response.json({ error: "Please provide at least a name or call sign" }, { status: 400 });
-  }
-
-  if (!suggested_datetime) {
-    return Response.json({ error: "Suggested date and time is required" }, { status: 400 });
-  }
+  if (!name && !callsign) return badRequest("Please provide at least a name or call sign");
+  if (!suggested_datetime) return badRequest("Suggested date and time is required");
 
   await env.db.prepare(
     "INSERT INTO net_suggestions (name, callsign, suggested_datetime, comments, willing_net_control) VALUES (?, ?, ?, ?, ?)"
   ).bind(
-    name ? name.trim() : null,
-    callsign ? callsign.trim().toUpperCase() : null,
+    name || null,
+    callsign || null,
     suggested_datetime,
-    comments ? comments.trim() : null,
+    comments || null,
     willing_net_control ? 1 : 0
   ).run();
 
@@ -44,7 +38,7 @@ export async function onRequestPost({ request, env }) {
       subject: `2m Net Suggestion from ${[name, callsign].filter(Boolean).join(", ")}`,
       fields: [
         ["Name", name],
-        ["Callsign", callsign ? callsign.trim().toUpperCase() : ""],
+        ["Callsign", callsign],
         ["Suggested date and time", suggested_datetime],
         ["Comments", comments],
         ["Willing to be net control?", willing_net_control ? "Yes" : "No"],
