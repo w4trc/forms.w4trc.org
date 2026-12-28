@@ -48,7 +48,7 @@
       cursor: pointer;
     }
 
-    .toolbar a { color: #2b6cb0; }
+    .toolbar a { color: #1e4e82; }
 
     header {
       border-bottom: 2px solid #111;
@@ -136,7 +136,7 @@
     }
 
     table.scale th { font-weight: 600; text-align: center; width: 4.5em; font-size: 8.5pt; }
-    table.scale th:first-child, table.scale td:first-child { text-align: left; width: auto; }
+    table.scale td:first-child { text-align: left; width: auto; }
     table.scale td { text-align: center; }
     table.scale tr { break-inside: avoid; }
 
@@ -237,7 +237,7 @@
           q.scale.map(() => '<td><span class="box round"></span></td>').join('')}</tr>`).join('');
         return `<div class="q">
           ${q.intro ? `<p class="intro">${esc(q.intro)}</p>` : ''}
-          <table class="scale"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>
+          <table class="scale"><thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody></table>
         </div>`;
       }
 

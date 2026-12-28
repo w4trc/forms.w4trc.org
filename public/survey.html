@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Membership Survey – Kingsport Amateur Radio Club</title>
   <link rel="stylesheet" href="/styles.css" />
-  <script src="https://tracking.jclab.xyz/api/script.js" data-site-id="50f3008ab632" defer></script>
   <script src="/sentry.min.js"></script>
   <script src="/sentry-init.js"></script>
   <style>
@@ -38,7 +37,7 @@
     fieldset.section > legend {
       font-size: 1.2rem;
       font-weight: 700;
-      color: var(--w4-brand);
+      color: var(--w4-brand-text);
       padding: 0 0 0.4rem;
       width: 100%;
       border-bottom: 1px solid var(--w4-border);
@@ -96,6 +95,14 @@
       }
     }
 
+    button.clear-btn {
+      margin: 0.6rem 0 0;
+      padding: 0.35rem 0.7rem;
+      background: transparent;
+      border: 1px solid var(--w4-field-border);
+      font-size: 0.82rem;
+    }
+
     .chip {
       position: relative;
       display: flex;
@@ -119,7 +126,7 @@
       min-height: 2.75rem;
       box-sizing: border-box;
       padding: 0.55rem 0.8rem;
-      border: 1px solid rgba(255,255,255,.16);
+      border: 1px solid var(--w4-field-border);
       border-radius: 8px;
       background: var(--w4-surface);
       font-size: 0.95rem;
@@ -265,6 +272,10 @@
       padding: 2rem 0 1rem;
     }
 
+    .thanks h2:focus {
+      outline: none;
+    }
+
     .thanks h2 {
       color: var(--w4-accent);
       margin-top: 0;
@@ -340,7 +351,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h1>KARC Membership Survey</h1>
     <p class="lead">Help shape what the Kingsport Amateur Radio Club does next. It takes about 10 minutes.</p>
 
@@ -368,17 +379,17 @@
       </div>
 
       <div class="form-actions">
-        <button type="submit" id="submit-btn" data-rybbit-event="survey_submit">Submit Survey</button>
+        <button type="submit" id="submit-btn">Submit Survey</button>
         <span class="error-msg" id="error-msg" role="alert"></span>
       </div>
     </form>
 
     <div class="thanks" id="thanks" hidden>
-      <h2>Thank you!</h2>
+      <h2 id="thanks-title" tabindex="-1">Thank you!</h2>
       <p>Your response has been recorded. We appreciate you taking the time to help shape the club.</p>
       <p>73 de W4TRC &mdash; <a href="https://w4trc.org">back to w4trc.org</a></p>
     </div>
-  </div>
+  </main>
 
   <script type="module">
     import { SECTIONS, CONTACT_FIELDS, MAX_TEXT, MAX_OTHER } from '/survey-questions.js';
@@ -410,6 +421,7 @@
           <span class="q-label" id="q-${q.id}">${esc(q.label)}${hint}</span>
           <div class="choices${compact ? ' compact' : ''}">${chips}${otherChip}</div>
           ${otherInput}
+          ${q.type === 'radio' ? `<button type="button" class="clear-btn" data-clear="${q.id}" aria-label="Clear answer: ${esc(q.label)}" hidden>Clear answer</button>` : ''}
         </div>`;
       }
 
@@ -458,9 +470,55 @@
       if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
     });
 
+    // "Clear answer" shows once a "choose one" question has an answer.
+    function updateClear(name) {
+      const btn = form.querySelector(`[data-clear="${name}"]`);
+      if (btn) btn.hidden = !form.querySelector(`[name="${name}"]:checked`);
+    }
+
+    form.addEventListener('click', e => {
+      const name = e.target.dataset.clear;
+      if (!name) return;
+      const radios = [...form.querySelectorAll(`[name="${name}"]`)];
+      radios.forEach(r => { r.checked = false; });
+      const box = form.querySelector(`[name="${name}_other"]`);
+      if (box) { box.value = ''; box.classList.remove('show'); }
+      radios[0].focus();
+      updateClear(name);
+      saveDraft();
+    });
+
+    // Keeps the answers in this tab, so a reload or the Back button doesn't lose them.
+    // They are gone once the survey is sent or the tab is closed.
+    const DRAFT = 'survey-draft';
+    const draftFields = () => [...form.querySelectorAll('input, textarea')].filter(el => el.name !== 'website');
+
+    function saveDraft() {
+      const values = draftFields().map(el => (el.type === 'radio' || el.type === 'checkbox' ? el.checked : el.value));
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(values)); } catch {}
+    }
+
+    function loadDraft() {
+      let values;
+      try { values = JSON.parse(sessionStorage.getItem(DRAFT)); } catch {}
+      const fields = draftFields();
+      // A different number of boxes means the questions changed since.
+      if (!Array.isArray(values) || values.length !== fields.length) return;
+      fields.forEach((el, i) => {
+        if (typeof values[i] === 'boolean') el.checked = values[i]; else el.value = values[i];
+      });
+      form.querySelectorAll('.other-input').forEach(box => {
+        const name = box.name.replace(/_other$/, '');
+        const other = form.querySelector(`[data-other-toggle="${name}"], [name="${name}"][value="Other"]`);
+        box.classList.toggle('show', other.checked);
+      });
+      form.querySelectorAll('[data-clear]').forEach(btn => updateClear(btn.dataset.clear));
+    }
+
     // Show the "Other" text box when "Other" is picked.
     form.addEventListener('change', e => {
       const t = e.target;
+      updateClear(t.name);
       let qid = null, show = false;
       if (t.dataset.otherToggle) {
         qid = t.dataset.otherToggle;
@@ -474,6 +532,10 @@
       box.classList.toggle('show', show);
       if (show) box.focus(); else box.value = '';
     });
+
+    form.addEventListener('input', saveDraft);
+    form.addEventListener('change', saveDraft);
+    loadDraft();
 
     function collect() {
       const answers = {};
@@ -536,10 +598,12 @@
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || 'Something went wrong. Please try again.');
         }
+        try { sessionStorage.removeItem(DRAFT); } catch {}
         form.hidden = true;
         document.querySelector('.notice').hidden = true;
         document.querySelector('.lead').hidden = true;
         document.getElementById('thanks').hidden = false;
+        document.getElementById('thanks-title').focus();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         errEl.textContent = err.message;

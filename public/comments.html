@@ -32,7 +32,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h1>Comments &amp; Suggestions</h1>
 
     <div class="notice">
@@ -59,13 +59,21 @@
         <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
 
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
       <div class="form-actions">
         <button type="submit" id="submit-btn">Send Message</button>
       </div>
     </form>
-  </div>
+  </main>
 
   <script>
+    function showError(message) {
+      const errorEl = document.getElementById('form-error');
+      errorEl.textContent = message;
+      errorEl.hidden = !message;
+    }
+
     document.getElementById('comments-form').addEventListener('submit', async e => {
       e.preventDefault();
       const form = e.target;
@@ -76,6 +84,7 @@
       const email = fd.get('email').trim();
       const message = fd.get('message').trim();
 
+      showError('');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending…';
 
@@ -91,14 +100,9 @@
           throw new Error(err.error || 'Request failed');
         }
 
-        form.reset();
-        submitBtn.textContent = 'Sent!';
-        setTimeout(() => {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Send Message';
-        }, 3000);
+        location.href = '/thank-you.html';
       } catch (err) {
-        alert('Error: ' + err.message);
+        showError(err.message);
         submitBtn.disabled = false;
         submitBtn.textContent = 'Send Message';
       }

@@ -89,7 +89,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <div class="view-header">
       <div>
         <h1>Christmas Party RSVPs</h1>
@@ -111,7 +111,7 @@
       </div>
       <div class="rsvp-list" id="list">Loading…</div>
     </div>
-  </div>
+  </main>
 
   <script>
     const $ = id => document.getElementById(id);
@@ -180,7 +180,8 @@
     function exportCsv() {
       const lines = [['Name / Callsign', 'People', 'Bringing', 'Submitted (UTC)']]
         .concat(rows.map(r => [r.name || '', r.num_people, r.bringing_item || '', r.created_at]))
-        .map(cols => cols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','));
+        // A leading ' keeps a spreadsheet from running a typed-in formula.
+        .map(cols => cols.map(c => `"${String(c).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(','));
       const blob = new Blob([lines.join('\r\n')], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

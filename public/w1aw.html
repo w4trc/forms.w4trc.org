@@ -61,7 +61,7 @@
       font-size: 1rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--w4-brand);
+      color: var(--w4-brand-text);
     }
     .about p { margin: 0 0 0.6rem; }
     .about p:last-child { margin: 0; }
@@ -83,7 +83,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
 
     <!-- Hero -->
     <div class="event-hero">
@@ -93,6 +93,11 @@
       <p class="event-meta">
         <strong>Warriors Path State Park</strong> &nbsp;&bull;&nbsp; <strong>June 13, 2026</strong>
       </p>
+    </div>
+
+    <div class="notice" id="closed" style="margin: 0 0 2rem" hidden>
+      <strong>This event is over.</strong> Sign-ups are closed. See what's coming up on
+      <a href="https://w4trc.org/events/">the club calendar</a>.
     </div>
 
     <!-- About -->
@@ -119,13 +124,13 @@
     </div>
 
     <!-- Signup -->
-    <div class="signup-section">
+    <div class="signup-section" id="signup" hidden>
       <h2>Operator Signup</h2>
       <p class="section-sub">Select a one-hour operating slot below. Up to 3 operators per slot.</p>
       <div id="slots" class="slots-grid">Loading...</div>
     </div>
 
-  </div>
+  </main>
 
   <script>
     const SLOTS = [
@@ -143,12 +148,17 @@
     async function loadSignups() {
       try {
         const res = await fetch('/api/w1aw/signups');
+        const over = res.status === 410;
+        document.getElementById('closed').hidden = !over;
+        document.getElementById('signup').hidden = over;
+        if (over) return;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         signups = await res.json();
         render();
       } catch (err) {
+        document.getElementById('signup').hidden = false;
         document.getElementById('slots').innerHTML =
-          `<p style="color:var(--w4-ink-muted)">Failed to load signups: ${err.message}</p>`;
+          `<p style="color:var(--w4-ink-muted)">Failed to load signups: ${esc(err.message)}</p>`;
       }
     }
 
@@ -181,6 +191,7 @@
               <div class="honeypot" aria-hidden="true">
                 <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
               </div>
+              <p class="form-error" role="alert" hidden></p>
               <div class="form-actions">
                 <button type="submit" class="signup-btn">Confirm Signup</button>
                 <button type="button" class="cancel-btn">Cancel</button>
@@ -254,7 +265,9 @@
       } catch (err) {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Confirm Signup';
-        alert('Error: ' + err.message);
+        const errorEl = form.querySelector('.form-error');
+        errorEl.textContent = err.message;
+        errorEl.hidden = false;
       }
     }
 

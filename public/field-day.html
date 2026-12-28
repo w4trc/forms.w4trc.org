@@ -55,7 +55,7 @@
       font-size: 1rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--w4-brand);
+      color: var(--w4-brand-text);
     }
     .about p { margin: 0 0 0.6rem; }
     .about p:last-child { margin: 0; }
@@ -92,11 +92,11 @@
     .signup-form input,
     .signup-form textarea {
       background: var(--w4-surface);
-      border: 1px solid var(--w4-border);
+      border: 1px solid var(--w4-field-border);
       border-radius: 5px;
       color: var(--w4-ink);
       padding: 0.5rem 0.65rem;
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-family: inherit;
       width: 100%;
       box-sizing: border-box;
@@ -193,7 +193,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
 
     <!-- Hero -->
     <div class="event-hero">
@@ -202,6 +202,11 @@
       <p class="event-meta">
         <strong>June 27–28, 2026</strong> &nbsp;&bull;&nbsp; Potluck &amp; Operating Event
       </p>
+    </div>
+
+    <div class="notice" id="closed" style="margin: 0 0 2rem" hidden>
+      <strong>This event is over.</strong> Sign-ups are closed. See what's coming up on
+      <a href="https://w4trc.org/events/">the club calendar</a>.
     </div>
 
     <!-- About -->
@@ -218,7 +223,7 @@
     </div>
 
     <!-- Signup Form -->
-    <div class="signup-card">
+    <div class="signup-card" id="signup-card" hidden>
       <h2>RSVP / Sign Up</h2>
       <form class="signup-form" id="signup-form">
         <div class="form-row">
@@ -249,13 +254,13 @@
 
         <div class="form-actions">
           <button type="submit" class="signup-btn" id="submit-btn">Submit RSVP</button>
-          <span id="form-status"></span>
+          <span id="form-status" role="status"></span>
         </div>
       </form>
     </div>
 
     <!-- Registrations -->
-    <div class="registrations-section">
+    <div class="registrations-section" id="registrations" hidden>
       <h2>
         Who's Coming
         <span class="reg-count-badge" id="reg-count">0</span>
@@ -264,7 +269,7 @@
       <div id="registrations-list">Loading...</div>
     </div>
 
-  </div>
+  </main>
 
   <script>
     let registrations = [];
@@ -272,10 +277,17 @@
     async function loadRegistrations() {
       try {
         const res = await fetch('/api/field-day/signups');
+        const over = res.status === 410;
+        document.getElementById('closed').hidden = !over;
+        document.getElementById('signup-card').hidden = over;
+        document.getElementById('registrations').hidden = over;
+        if (over) return;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         registrations = await res.json();
         renderRegistrations();
       } catch (err) {
+        document.getElementById('signup-card').hidden = false;
+        document.getElementById('registrations').hidden = false;
         document.getElementById('registrations-list').innerHTML =
           `<p class="no-regs">Failed to load registrations: ${esc(err.message)}</p>`;
       }

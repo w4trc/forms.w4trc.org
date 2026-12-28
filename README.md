@@ -52,6 +52,12 @@ Run the tests with `npm test`.
 
 ---
 
+## Past events
+
+W1AW, Field Day, the picnic and the Christmas party close by themselves. When the last day in `functions/_events.js` ends, the page says the event is over, sign-ups are refused and the public list comes down. The sign-ups stay in the database. To reuse a form next year, change its date there and the details on its page, and clear last year's rows from its table.
+
+---
+
 ## Forms
 
 ### Silent Key Submission — `/silent-key`
@@ -151,7 +157,7 @@ Emails a message to contact@w4trc.org. Name and email are optional. Messages are
 **Handler:** `functions/api/picnic/signups.js`
 **Database:** D1 — `picnic_signups` table
 
-An interactive potluck signup sheet for W4TRC's Annual Picnic at Eastman Recreation Area.
+An interactive potluck signup sheet for W4TRC's Annual Picnic.
 
 The page fetches and renders signups live via JavaScript (no page reloads). No email or notification is sent — it's just a public view of who's coming and what they're bringing.
 
