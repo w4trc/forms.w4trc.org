@@ -8,15 +8,9 @@
   <script src="https://tracking.jclab.xyz/api/script.js" data-site-id="50f3008ab632" defer></script>
   <script src="/sentry.min.js"></script>
   <script src="/sentry-init.js"></script>
-  <style>
-    .notice a { color: var(--w4-ink); }
-    input[type="date"] { color-scheme: dark; }
-    .form-error { margin: 1.25rem 0 0; color: #fca5a5; font-weight: 600; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-  </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h1>Post Fox Hunt Form</h1>
 
     <div class="notice">
@@ -26,7 +20,7 @@
     </div>
 
     <form id="fox-hunt-form">
-      <h3>Your Info</h3>
+      <h2>Your Info</h2>
 
       <label>
         Your Name
@@ -38,7 +32,7 @@
         <input name="callsign" required maxlength="20" autocomplete="off" autocapitalize="characters" />
       </label>
 
-      <h3>The Hunt</h3>
+      <h2>The Hunt</h2>
 
       <label>
         Date of the Fox Hunt <span class="optional">Optional</span>
@@ -78,7 +72,7 @@
 
       <button type="submit" id="submit-btn" data-rybbit-event="form_submit">Submit Report</button>
     </form>
-  </div>
+  </main>
 
   <script>
     document.getElementById('fox-hunt-form').addEventListener('submit', async e => {

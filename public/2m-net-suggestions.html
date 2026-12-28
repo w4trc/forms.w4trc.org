@@ -32,7 +32,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h1>2m Net Suggestions</h1>
 
     <div class="notice">
@@ -63,13 +63,21 @@
         <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
 
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
       <div class="form-actions">
         <button type="submit" id="submit-btn" data-rybbit-event="form_submit">Submit Suggestion</button>
       </div>
     </form>
-  </div>
+  </main>
 
   <script>
+    function showError(message) {
+      const errorEl = document.getElementById('form-error');
+      errorEl.textContent = message;
+      errorEl.hidden = !message;
+    }
+
     document.getElementById('suggestion-form').addEventListener('submit', async e => {
       e.preventDefault();
       const form = e.target;
@@ -83,10 +91,11 @@
       const willing_net_control = form.querySelector('[name="willing_net_control"]').checked;
 
       if (!name && !callsign) {
-        alert('Please provide at least a name or call sign.');
+        showError('Please provide at least a name or call sign.');
         return;
       }
 
+      showError('');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Submitting…';
 
@@ -102,14 +111,9 @@
           throw new Error(err.error || 'Request failed');
         }
 
-        form.reset();
-        submitBtn.textContent = 'Submitted!';
-        setTimeout(() => {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Submit Suggestion';
-        }, 3000);
+        location.href = '/thank-you.html';
       } catch (err) {
-        alert('Error: ' + err.message);
+        showError(err.message);
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit Suggestion';
       }

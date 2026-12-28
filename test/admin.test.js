@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import { onRequest as surveyGate } from '../functions/survey/admin/_middleware.js';
 import { onRequest as partyGate } from '../functions/christmas-party/admin/_middleware.js';
@@ -104,6 +104,8 @@ test('DEV_ADMIN_EMAIL works on localhost only', async () => {
 test('the public API can submit but not read or delete admin data', async () => {
   assert.deepEqual(Object.keys(publicSurvey), ['onRequestPost']);
   assert.equal(publicParty.onRequestDelete, undefined);
+  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T17:00:00Z') }); // before the party
   await publicParty.onRequestGet({ env });
+  mock.timers.reset();
   assert.doesNotMatch(queries[0], /SELECT id|created_at\s+FROM/);
 });

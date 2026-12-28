@@ -2,6 +2,7 @@
 // POST /api/christmas-party/signups: add an RSVP
 // The admin list and removing an RSVP are in functions/christmas-party/admin/signups.js.
 
+import { closed } from "../../_events.js";
 import { badRequest, isSpam, readFields, readJson, readPeople } from "../../_input.js";
 
 const LIMITS = { name: 80, bringing_item: 300 };
@@ -10,6 +11,9 @@ const LIMITS = { name: 80, bringing_item: 300 };
 export const DISPLAY_NAME = "COALESCE(NULLIF(name, ''), callsign)";
 
 export async function onRequestPost({ request, env }) {
+  const over = closed("christmas-party");
+  if (over) return over;
+
   const body = await readJson(request);
   if (!body) return badRequest("Invalid JSON");
   if (isSpam(body)) return Response.json({ ok: true });
@@ -29,6 +33,9 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet({ env }) {
+  const over = closed("christmas-party");
+  if (over) return over;
+
   const { results } = await env.db.prepare(
     `SELECT ${DISPLAY_NAME} AS name, num_people, bringing_item
      FROM christmas_party_signups ORDER BY created_at, id`

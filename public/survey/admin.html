@@ -124,7 +124,7 @@
     .card h3 {
       margin: 0 0 0.75rem;
       font-size: 1rem;
-      color: var(--w4-brand);
+      color: var(--w4-brand-text);
     }
 
     .section-title {
@@ -246,7 +246,7 @@
 
     .resp-who {
       font-weight: 700;
-      color: var(--w4-brand);
+      color: var(--w4-brand-text);
     }
 
     dl.answers {
@@ -314,7 +314,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <div class="view-header">
       <div>
         <h1>Membership Survey</h1>
@@ -330,15 +330,15 @@
     <p class="error-msg" id="load-error" hidden></p>
 
     <div id="app" hidden>
-      <div class="tabs" role="tablist">
-        <button role="tab" data-tab="summary" aria-selected="true">Summary</button>
-        <button role="tab" data-tab="people" aria-selected="false">Contacts &amp; Volunteers</button>
-        <button role="tab" data-tab="ideas" aria-selected="false">Suggestions &amp; Comments</button>
-        <button role="tab" data-tab="responses" aria-selected="false">All Responses</button>
+      <div class="tabs" role="tablist" aria-label="Survey results">
+        <button role="tab" id="tab-summary" aria-controls="view" data-tab="summary" aria-selected="true">Summary</button>
+        <button role="tab" id="tab-people" aria-controls="view" data-tab="people" aria-selected="false" tabindex="-1">Contacts &amp; Volunteers</button>
+        <button role="tab" id="tab-ideas" aria-controls="view" data-tab="ideas" aria-selected="false" tabindex="-1">Suggestions &amp; Comments</button>
+        <button role="tab" id="tab-responses" aria-controls="view" data-tab="responses" aria-selected="false" tabindex="-1">All Responses</button>
       </div>
-      <div id="view">Loading…</div>
+      <div id="view" role="tabpanel" aria-labelledby="tab-summary">Loading…</div>
     </div>
-  </div>
+  </main>
 
   <script type="module">
     import { SECTIONS, CONTACT_FIELDS, INTEREST_SCALE, allQuestions } from '/survey-questions.js';
@@ -563,14 +563,17 @@
           ${dl ? `<dl class="answers">${dl}</dl>` : '<p class="muted"><em>No answers.</em></p>'}
         </div>`;
       }).join('');
-      return `<input class="filter" id="filter" type="search" placeholder="Search responses…" value="${esc(filter)}" />
+      return `<input class="filter" id="filter" type="search" aria-label="Search responses" placeholder="Search responses…" value="${esc(filter)}" />
         <div id="resp-list">${cards || '<p class="muted"><em>No matching responses.</em></p>'}</div>`;
     }
 
     function render() {
-      document.querySelectorAll('.tabs button').forEach(b =>
-        b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      document.querySelectorAll('.tabs button').forEach(b => {
+        b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+        b.tabIndex = b.dataset.tab === tab ? 0 : -1;
+      });
       const view = $('view');
+      view.setAttribute('aria-labelledby', 'tab-' + tab);
       if (tab === 'summary') view.innerHTML = renderSummary();
       if (tab === 'people') view.innerHTML = renderPeople();
       if (tab === 'ideas') view.innerHTML = renderIdeas();
@@ -595,7 +598,8 @@
         if (q.other) cols.push([`${q.label} (other)`, r => r.answers[q.id + '_other']]);
       }
       const cell = v => {
-        const s = String(v ?? '');
+        // A leading ' keeps a spreadsheet from running a typed-in formula.
+        const s = String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&");
         return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
       const csv = [cols.map(c => cell(c[0])).join(',')]
@@ -621,6 +625,18 @@
       render();
     });
 
+    // Arrow keys move between tabs.
+    document.querySelector('.tabs').addEventListener('keydown', e => {
+      const tabs = [...e.currentTarget.children];
+      const at = tabs.indexOf(e.target);
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (at < 0 || to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
+
     $('view').addEventListener('input', e => {
       if (e.target.id !== 'filter') return;
       const val = e.target.value;
@@ -638,7 +654,7 @@
       try {
         await api('DELETE', `?id=${encodeURIComponent(b.dataset.delete)}`);
         rows = rows.filter(r => String(r.id) !== b.dataset.delete);
-        render();
+        $('view').innerHTML = renderResponses($('filter').value);
       } catch (err) {
         alert('Delete failed: ' + err.message);
         b.disabled = false;

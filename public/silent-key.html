@@ -10,11 +10,11 @@
   <script src="/sentry-init.js"></script>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <h1>Silent Key Submission</h1>
 
     <form method="POST" action="/api/submit">
-      <h3>Your Info</h3>
+      <h2>Your Info</h2>
 
       <label>
         Your Name
@@ -26,7 +26,7 @@
         <input name="submitter_email" type="email" required maxlength="200" />
       </label>
 
-      <h3>Silent Key Info</h3>
+      <h2>Silent Key Info</h2>
 
       <label>
         Name
@@ -34,17 +34,17 @@
       </label>
 
       <label>
-        Callsign
+        Callsign <span class="optional">Optional</span>
         <input name="callsign" maxlength="20" />
       </label>
 
       <label>
-        Year Born
+        Year Born <span class="optional">Optional</span>
         <input name="year_born" type="number" />
       </label>
 
       <label>
-        Year Passed
+        Year Passed <span class="optional">Optional</span>
         <input name="year_passed" type="number" />
       </label>
 
@@ -64,6 +64,18 @@
 
       <button type="submit" data-rybbit-event="form_submit">Submit Silent Key</button>
     </form>
-  </div>
+  </main>
+  <script>
+    // A second click would send a second copy. The button works again when someone comes back to this page.
+    const button = document.querySelector('button[type=submit]');
+    document.querySelector('form').addEventListener('submit', () => {
+      button.disabled = true;
+      button.textContent = 'Submitting…';
+    });
+    window.addEventListener('pageshow', () => {
+      button.disabled = false;
+      button.textContent = 'Submit Silent Key';
+    });
+  </script>
 </body>
 </html>

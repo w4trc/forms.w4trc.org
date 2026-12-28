@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { stripRequest } from '../functions/_privacy.js';
@@ -21,6 +21,9 @@ import { onRequest as gate } from '../functions/survey/admin/_middleware.js';
 const SITE = 'https://forms.w4trc.org';
 let sqlite, emails, env;
 
+// Every event is still ahead on this day.
+mock.timers.enable({ apis: ['Date'], now: new Date('2026-06-01T16:00:00Z') });
+
 // Runs the real SQL against an in-memory copy of schema.sql.
 function fakeD1() {
   const prepare = (sql) => {
@@ -28,7 +31,7 @@ function fakeD1() {
     const statement = {
       bind: (...values) => { args = values; return statement; },
       all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
-      run: async () => { sqlite.prepare(sql).run(...args); return {}; },
+      run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
     };
     return statement;
   };
@@ -156,4 +159,25 @@ test('2m net suggestions are for officers only', async () => {
   assert.equal((await gate({ request, env, next: () => netList({ env }) })).status, 403);
   await send(...jsonForms[1]);
   assert.equal((await (await netList({ env })).json())[0].name, 'Pat');
+});
+
+test('sign-ups close and the list comes down when the event day ends in Kingsport', async () => {
+  const [path, handler, body] = jsonForms[2];
+  mock.timers.setTime(Date.parse('2026-08-14T03:59:00Z')); // 11:59 PM on August 13
+  assert.equal((await send(path, handler, body)).status, 200);
+  assert.equal((await handler.onRequestGet({ env })).status, 200);
+  mock.timers.setTime(Date.parse('2026-08-14T04:01:00Z'));
+  assert.equal((await send(path, handler, body)).status, 410);
+  assert.equal((await handler.onRequestGet({ env })).status, 410);
+  assert.equal(count('picnic_signups'), 1);
+  mock.timers.setTime(Date.parse('2027-01-01T16:00:00Z'));
+  for (const h of [party, fieldDay, w1aw]) assert.equal((await h.onRequestGet({ env })).status, 410);
+  mock.timers.setTime(Date.parse('2026-06-01T16:00:00Z'));
+});
+
+test('a W1AW slot stops at three', async () => {
+  const [path, handler, body] = jsonForms[5];
+  const statuses = await Promise.all([1, 2, 3, 4, 5].map(() => send(path, handler, body).then(r => r.status)));
+  assert.deepEqual(statuses.sort(), [200, 200, 200, 409, 409]);
+  assert.equal(count('w1aw_signups'), 3);
 });

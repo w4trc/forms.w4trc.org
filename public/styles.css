@@ -1,5 +1,7 @@
 :root{
   --w4-brand:#2b6cb0;
+  --w4-brand-text:#4a8fd8; /* The brand blue is too dark to read as text here. */
+  --w4-field-border:#64748b;
   --w4-accent:#f59e0b;
   --w4-ink:#e5e7eb;
   --w4-ink-muted:rgba(229,231,235,.85);
@@ -37,7 +39,7 @@ html, body {
 
 h1 {
   margin-top: 0;
-  color: var(--w4-brand);
+  color: var(--w4-brand-text);
 }
 
 label {
@@ -74,8 +76,34 @@ input, textarea {
   margin-top: 0.25rem;
   padding: 0.6rem;
   border-radius: 6px;
-  border: 1px solid var(--w4-border);
+  border: 1px solid var(--w4-field-border);
   background: var(--w4-surface-2);
+  color: var(--w4-ink);
+  font-family: inherit;
+  font-size: 1rem; /* iPhones zoom the page in on anything smaller. */
+}
+
+::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+form h2 {
+  margin: 1.5rem 0 0;
+  font-size: 1.17rem;
+}
+
+.form-error {
+  margin: 1.25rem 0 0;
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.notice a {
   color: var(--w4-ink);
 }
 
@@ -90,8 +118,15 @@ button {
   color: white;
   border: none;
   border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
 }
 
 button:hover {
@@ -149,7 +184,7 @@ button:hover {
 .slot-time {
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--w4-brand);
+  color: var(--w4-brand-text);
 }
 
 .slot-count {
