@@ -10,8 +10,25 @@
 //   checkbox – pick any. `other: true` adds a free-text "Other" box.
 //   scale    – a grid of `items`, each rated on `scale` (stored as the index).
 //   text     – free-form textarea.
+//
+// `retired: true` takes a question off the form and the printed copy. Officers
+// still see the answers it already has.
+//
+// Browsers can keep this file for 4 hours. When you change it, raise the ?v= number
+// in survey.html, survey/print.html and survey/admin.html so the pages match it.
 
 export const INTEREST_SCALE = ['Not interested', 'Somewhat interested', 'Very interested'];
+
+const DAY_TIMES = [
+  'Weekday mornings',
+  'Weekday afternoons',
+  'Weekday evenings',
+  'Saturday mornings',
+  'Saturday afternoons',
+  'Saturday evenings',
+  'Sunday afternoons',
+  'Sunday evenings',
+];
 
 export const SECTIONS = [
   {
@@ -221,6 +238,12 @@ export const SECTIONS = [
         other: true,
       },
       {
+        id: 'net_times',
+        type: 'checkbox',
+        label: 'What days and times work best for club nets?',
+        options: DAY_TIMES,
+      },
+      {
         id: 'volunteer',
         type: 'checkbox',
         label: 'Would you be interested in helping with any of these?',
@@ -278,19 +301,23 @@ export const SECTIONS = [
         other: true,
       },
       {
+        id: 'meeting_times',
+        type: 'checkbox',
+        label: 'What days and times work best for club meetings?',
+        options: DAY_TIMES,
+      },
+      {
+        id: 'event_times',
+        type: 'checkbox',
+        label: 'What days and times work best for club events and activities?',
+        options: DAY_TIMES,
+      },
+      {
         id: 'best_times',
         type: 'checkbox',
-        label: 'What days and times work best for meetings, nets, or activities?',
-        options: [
-          'Weekday mornings',
-          'Weekday afternoons',
-          'Weekday evenings',
-          'Saturday mornings',
-          'Saturday afternoons',
-          'Saturday evenings',
-          'Sunday afternoons',
-          'Sunday evenings',
-        ],
+        label: 'What days and times work best for meetings, nets, or activities? (older surveys)',
+        options: DAY_TIMES,
+        retired: true,
       },
       {
         id: 'communication',
@@ -437,6 +464,10 @@ export const CONTACT_FIELDS = [
 export const MAX_TEXT = 4000;
 export const MAX_OTHER = 300;
 
+// The sections as asked now, without retired questions.
+export const FORM_SECTIONS = SECTIONS.map(s => ({ ...s, questions: s.questions.filter(q => !q.retired) }));
+
+// Every question, retired ones included, so older answers stay readable.
 export function allQuestions() {
   return SECTIONS.flatMap(s => s.questions);
 }

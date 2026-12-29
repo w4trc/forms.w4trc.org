@@ -13,6 +13,7 @@ import * as party from '../functions/api/christmas-party/signups.js';
 import * as w1aw from '../functions/api/w1aw/signups.js';
 import * as foxHunt from '../functions/api/fox-hunt/reports.js';
 import * as survey from '../functions/api/survey/responses.js';
+import { FORM_SECTIONS } from '../public/survey-questions.js';
 import * as silentKey from '../functions/api/submit.js';
 import * as spotlight from '../functions/api/member-spotlight.js';
 import { onRequestGet as netList } from '../functions/survey/admin/net-suggestions/list.js';
@@ -80,6 +81,16 @@ test('Sentry reports keep no headers, cookies, query or user', () => {
 test('good submissions go through on every form', async () => {
   for (const [path, handler, body] of jsonForms) assert.equal((await send(path, handler, body)).status, 200, path);
   assert.equal((await send('/api/submit', silentKey, silent, { form: true })).status, 303);
+});
+
+test('the survey asks about nets, meetings and events separately and keeps older answers', async () => {
+  const asked = FORM_SECTIONS.flatMap(s => s.questions).map(q => q.id);
+  for (const id of ['net_times', 'meeting_times', 'event_times']) assert.ok(asked.includes(id), id);
+  assert.ok(!asked.includes('best_times'));
+
+  const answers = { net_times: ['Weekday evenings'], meeting_times: ['Weekday evenings', 'Saturday mornings'], event_times: ['Saturday afternoons'], best_times: ['Sunday evenings'] };
+  assert.equal((await send('/api/survey/responses', survey, { answers })).status, 200);
+  assert.deepEqual(JSON.parse(sqlite.prepare('SELECT answers FROM survey_responses').get().answers), answers);
 });
 
 test('the spam trap saves and sends nothing', async () => {
