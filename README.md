@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS picnic_signups (
 
 An optional-anonymous membership survey: age range, license class, interest levels (Meshtastic/MeshCore, digital modes, contesting, fox hunting, POTA, etc.), net participation, volunteering, meetings, and free-form suggestions. Contact info is optional.
 
-**Questions live in `public/survey-questions.js`** — shared by the form, the admin view, and server-side validation. Answers are stored as JSON, so adding or rewording questions needs no migration. Don't rename an existing question `id` once responses are coming in.
+**Questions live in `public/survey-questions.js`** — shared by the form, the admin view, and server-side validation. Answers are stored as JSON, so adding or rewording questions needs no migration. Don't rename an existing question `id` once responses are coming in. To stop asking a question, mark it `retired: true` instead of deleting it, so officers can still read its answers.
 
 **Admin view** (`/survey/admin`) shows summary charts, an interest ranking, a contacts/volunteers list, all free-text suggestions, individual responses (with delete for spam), and CSV export. Officers sign in with their club Google login (see [Admin pages](#admin-pages)).
 
